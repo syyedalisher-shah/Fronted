@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Symphony Limited — IT Training & Certification Institute</title>
+
+  <!-- ═══════════════════════════════════════════════
+       FONTS: Sora (display) + Nunito Sans (body)
+       ═══════════════════════════════════════════════ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=Nunito+Sans:wght@300;400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- ═══════════════════════════════════════════════
+       TAILWIND DESIGN TOKENS
+       ═══════════════════════════════════════════════ -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Sora', 'sans-serif'],
+            body:    ['Nunito Sans', 'sans-serif'],
+          },
+          colors: {
+            navy:   { DEFAULT: '#0B1E3D', 800: '#0d2347', 700: '#112b56', 600: '#163464' },
+            blue:   { DEFAULT: '#1D6AE5', light: '#3B82F6', glow: '#60A5FA' },
+            amber:  { DEFAULT: '#F59E0B', light: '#FCD34D' },
+            slate:  { DEFAULT: '#64748B', light: '#94A3B8' },
+            surface:'#F0F4FF',
+          },
+          backgroundImage: {
+            'hero-mesh':   'radial-gradient(ellipse 80% 60% at 60% 40%, #163464 0%, #0B1E3D 60%, #060e1f 100%)',
+            'card-glow':   'linear-gradient(135deg, #112b56 0%, #0d2347 100%)',
+            'amber-shine': 'linear-gradient(90deg, #F59E0B, #FCD34D, #F59E0B)',
+          },
+          boxShadow: {
+            'card':    '0 4px 24px rgba(29,106,229,0.12)',
+            'card-lg': '0 8px 40px rgba(29,106,229,0.2)',
+            'glow':    '0 0 40px rgba(29,106,229,0.35)',
+          },
+          keyframes: {
+            fadeUp:     { '0%': { opacity: '0', transform: 'translateY(28px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+            fadeIn:     { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+            shimmer:    { '0%': { backgroundPosition: '-200% center' }, '100%': { backgroundPosition: '200% center' } },
+            pulse2:     { '0%,100%': { opacity: '0.6' }, '50%': { opacity: '1' } },
+            floatDot:   { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-12px)' } },
+          },
+          animation: {
+            'fade-up':      'fadeUp 0.7s ease forwards',
+            'fade-up-d1':   'fadeUp 0.7s 0.15s ease forwards',
+            'fade-up-d2':   'fadeUp 0.7s 0.30s ease forwards',
+            'fade-up-d3':   'fadeUp 0.7s 0.45s ease forwards',
+            'fade-in':      'fadeIn 1s 0.5s ease forwards',
+            'shimmer':      'shimmer 2.5s linear infinite',
+            'pulse2':       'pulse2 3s ease-in-out infinite',
+            'float-dot':    'floatDot 4s ease-in-out infinite',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ─── Base reset & body ─────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Nunito Sans', sans-serif;
+      background: #F0F4FF;
+      color: #0B1E3D;
+      overflow-x: hidden;
+    }
+    h1,h2,h3,h4,h5 { font-family: 'Sora', sans-serif; }
+
+    /* ─── Hero dot-grid overlay ─────────────────────── */
+    .hero-dots {
+      background-image: radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* ─── Shimmer text animation ────────────────────── */
+    /* ─── Shimmer text animation ────────────────────── */
+    .text-shimmer {
+      background: linear-gradient(90deg, #F59E0B 0%, #FCD34D 40%, #F59E0B 60%, #FCD34D 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;       /* WebKit-only: clips background to text */
+      -webkit-text-fill-color: transparent;/* WebKit-only: show clipped background through text */
+
+      /* Avoid using the unprefixed `background-clip: text` value (not widely supported
+         and flagged by some validators). Provide a safe fallback so non‑WebKit browsers
+         show readable text instead of transparent text. */
+      color: inherit;
+
+      animation: shimmer 2.5s linear infinite;
+    }
+
+    /* ─── Navbar glass ──────────────────────────────── */
+    .navbar-glass {
+      background: rgba(11, 30, 61, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* ─── Section title underline ───────────────────── */
+    .section-title::after {
+      content: '';
+      display: block;
+      width: 56px;
+      height: 4px;
+      background: linear-gradient(90deg, #1D6AE5, #F59E0B);
+      border-radius: 2px;
+      margin-top: 12px;
+    }
+    .section-title.center::after { margin-left: auto; margin-right: auto; }
+
+    /* ─── Course card hover lift ────────────────────── */
+    .course-card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .course-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 48px rgba(29,106,229,0.28);
+    }
+
+    /* ─── Stat counter number ───────────────────────── */
+    .stat-num {
+      font-family: 'Sora', sans-serif;
+      font-size: 2.25rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    /* ─── Step connector line ───────────────────────── */
+    .step-connector {
+      flex: 1;
+      height: 2px;
+      background: linear-gradient(90deg, #1D6AE5, rgba(29,106,229,0.1));
+    }
+
+    /* ─── Benefit card hover ────────────────────────── */
+    .benefit-card {
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+    .benefit-card:hover { transform: translateY(-4px); background: #fff; }
+
+    /* ─── Result input focus ────────────────────────── */
+    .result-input:focus {
+      box-shadow: 0 0 0 3px rgba(29,106,229,0.25);
+      outline: none;
+    }
+
+    /* ─── Loading skeleton pulse ────────────────────── */
+    .skeleton {
+      background: linear-gradient(90deg, #e2e8f0 25%, #f0f4ff 50%, #e2e8f0 75%);
+      background-size: 400% 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: 8px;
+    }
+
+    /* ─── Mobile menu ───────────────────────────────── */
+    #mobile-menu { transition: max-height 0.35s ease, opacity 0.35s ease; }
+    #mobile-menu.closed { max-height: 0; opacity: 0; overflow: hidden; }
+    #mobile-menu.open { max-height: 400px; opacity: 1; }
+
+    /* ─── Initial hidden state for animated sections ── */
+    .animate-on-scroll {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .animate-on-scroll.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ─── Active nav link ───────────────────────────── */
+    .nav-link {
+      position: relative;
+      color: rgba(255,255,255,0.75);
+      transition: color 0.2s;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0;
+      width: 0; height: 2px;
+      background: #F59E0B;
+      transition: width 0.25s ease;
+    }
+    .nav-link:hover { color: #fff; }
+    .nav-link:hover::after { width: 100%; }
+    .nav-link.active { color: #FCD34D; }
+    .nav-link.active::after { width: 100%; background: #FCD34D; }
+  </style>
+</head>
+
+<body>
+
+<!-- ██████████████████████████████████████████████████████
+     NAVBAR
+     ██████████████████████████████████████████████████████ -->
+<header id="navbar" class="fixed top-0 left-0 right-0 z-50 navbar-glass">
+  <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+
+      <!-- Logo -->
+      <a href="index.html" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-blue to-blue-glow flex items-center justify-center shadow-glow">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422A12.083 12.083 0 0112 21.5a12.083 12.083 0 01-6.16-10.922L12 14z"/>
+          </svg>
+        </div>
+        <span class="font-display font-700 text-white text-lg tracking-tight">
+          Symphony <span class="text-amber font-300">Limited</span>
+        </span>
+      </a>
+
+      <!-- Desktop nav links -->
+      <div class="hidden md:flex items-center gap-7">
+        <a href="index.html"    class="nav-link active   text-sm font-semibold">Home</a>
+        <a href="courses.html"  class="nav-link          text-sm font-semibold">Courses</a>
+        <a href="results.html"  class="nav-link          text-sm font-semibold">Exam & Results</a>
+        <a href="faq.html"      class="nav-link          text-sm font-semibold">FAQ</a>
+        <a href="contact.html"  class="nav-link          text-sm font-semibold">Contact Us</a>
+      </div>
+
+      <!-- Desktop CTA -->
+      <div class="hidden md:flex items-center gap-3">
+        <a href="results.html"
+           class="text-sm font-semibold text-white border border-white/20 px-4 py-2 rounded-lg hover:border-amber hover:text-amber transition-all duration-200">
+          Check Result
+        </a>
+        <a href="admin/dashboard.html"
+           class="text-sm font-semibold bg-blue text-white px-4 py-2 rounded-lg hover:bg-blue-light transition-all duration-200 shadow-card">
+          Admin Login
+        </a>
+      </div>
+
+      <!-- Hamburger (mobile) -->
+      <button id="hamburger" class="md:hidden text-white p-2 rounded-lg hover:bg-white/10 transition" aria-label="Toggle menu">
+        <svg id="ham-icon" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path id="ham-open"  stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          <path id="ham-close" stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" class="hidden"/>
+        </svg>
+      </button>
+    </div><!-- /flex -->
+
+    <!-- Mobile menu -->
+    <div id="mobile-menu" class="closed md:hidden pb-4">
+      <div class="flex flex-col gap-1 pt-2 border-t border-white/10">
+        <a href="index.html"   class="text-white/80 font-semibold text-sm px-3 py-2 rounded-lg hover:bg-white/10">Home</a>
+        <a href="courses.html" class="text-white/80 font-semibold text-sm px-3 py-2 rounded-lg hover:bg-white/10">Courses</a>
+        <a href="results.html" class="text-white/80 font-semibold text-sm px-3 py-2 rounded-lg hover:bg-white/10">Exam &amp; Results</a>
+        <a href="faq.html"     class="text-white/80 font-semibold text-sm px-3 py-2 rounded-lg hover:bg-white/10">FAQ</a>
+        <a href="contact.html" class="text-white/80 font-semibold text-sm px-3 py-2 rounded-lg hover:bg-white/10">Contact Us</a>
+        <div class="flex gap-2 mt-2 pt-2 border-t border-white/10">
+          <a href="results.html"          class="flex-1 text-center text-sm font-semibold text-white border border-white/20 px-4 py-2 rounded-lg">Check Result</a>
+          <a href="admin/dashboard.html"  class="flex-1 text-center text-sm font-semibold bg-blue text-white px-4 py-2 rounded-lg">Admin Login</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+
+
+<!-- ██████████████████████████████████████████████████████
+     HERO SECTION
+     ██████████████████████████████████████████████████████ -->
+<section id="hero" class="relative min-h-screen flex items-center bg-hero-mesh overflow-hidden pt-16">
+
+  <!-- Dot grid overlay -->
+  <div class="hero-dots absolute inset-0 pointer-events-none"></div>
+
+  <!-- Decorative blobs -->
+  <div class="absolute top-24 right-0 w-[500px] h-[500px] rounded-full bg-blue/10 blur-[100px] pointer-events-none"></div>
+  <div class="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-amber/8 blur-[120px] pointer-events-none"></div>
+
+  <!-- Floating orbit rings (decorative) -->
+  <div class="absolute top-1/2 right-10 -translate-y-1/2 w-72 h-72 rounded-full border border-white/5 hidden lg:block"></div>
+  <div class="absolute top-1/2 right-10 -translate-y-1/2 w-48 h-48 rounded-full border border-blue/20 hidden lg:block"></div>
+  <div class="absolute top-1/2 right-10 -translate-y-1/2 w-24 h-24 rounded-full bg-blue/15 hidden lg:block animate-pulse2"></div>
+
+  <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 w-full">
+    <div class="max-w-3xl">
+
+      <!-- Eyebrow badge -->
+      <div class="opacity-0 animate-fade-up inline-flex items-center gap-2 bg-white/8 border border-white/12 rounded-full px-4 py-1.5 mb-6">
+        <span class="w-2 h-2 rounded-full bg-amber animate-pulse2"></span>
+        <span class="text-amber-light text-xs font-semibold tracking-widest uppercase">IT & Software Certification Training</span>
+      </div>
+
+      <!-- Main heading -->
+      <h1 class="opacity-0 animate-fade-up-d1 font-display font-800 text-white leading-tight mb-6"
+          style="font-size: clamp(2.4rem, 5vw, 3.8rem);">
+        Advance Your IT Career<br/>
+        with <span class="text-shimmer">Symphony Limited</span>
+      </h1>
+
+      <!-- Sub-copy (real text from spec) -->
+      <p class="opacity-0 animate-fade-up-d2 text-white/65 text-lg leading-relaxed mb-10 max-w-2xl"
+         style="font-family:'Nunito Sans',sans-serif;">
+        A premier private IT training institute offering industry-recognised certification courses in
+        networking, Java, SQL Server, Oracle, and more. With 24/7 faculty guidance, fully-equipped labs,
+        and structured entrance-based class placement — we ensure every student is on the right track from day one.
+      </p>
+
+      <!-- CTA buttons -->
+      <div class="opacity-0 animate-fade-up-d3 flex flex-wrap gap-4">
+        <a href="courses.html"
+           class="inline-flex items-center gap-2 bg-blue hover:bg-blue-light text-white font-display font-600 text-sm px-7 py-3.5 rounded-xl shadow-glow transition-all duration-200 hover:-translate-y-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          Explore Courses
+        </a>
+        <a href="results.html"
+           class="inline-flex items-center gap-2 bg-white/8 hover:bg-white/15 border border-white/20 hover:border-amber text-white hover:text-amber-light font-display font-600 text-sm px-7 py-3.5 rounded-xl transition-all duration-200 hover:-translate-y-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Check Exam Result
+        </a>
+      </div>
+
+      <!-- Trust badges -->
+      <div class="opacity-0 animate-fade-in flex flex-wrap gap-6 mt-14">
+        <div class="flex items-center gap-2 text-white/50 text-xs font-semibold uppercase tracking-wide">
+          <svg class="w-4 h-4 text-amber" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+          24/7 Faculty Guidance
+        </div>
+        <div class="flex items-center gap-2 text-white/50 text-xs font-semibold uppercase tracking-wide">
+          <svg class="w-4 h-4 text-amber" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+          Fully-Equipped Labs
+        </div>
+        <div class="flex items-center gap-2 text-white/50 text-xs font-semibold uppercase tracking-wide">
+          <svg class="w-4 h-4 text-amber" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+          Entrance-Based Placement
+        </div>
+        <div class="flex items-center gap-2 text-white/50 text-xs font-semibold uppercase tracking-wide">
+          <svg class="w-4 h-4 text-amber" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+          Library Access
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero scroll cue -->
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-40">
+    <span class="text-white text-xs font-semibold uppercase tracking-widest">Scroll</span>
+    <div class="w-px h-10 bg-gradient-to-b from-white to-transparent"></div>
+  </div>
+</section>
+
+
+<!-- ██████████████████████████████████████████████████████
+     STATS STRIP
+     ██████████████████████████████████████████████████████ -->
+<section class="bg-navy py-10 border-y border-white/5">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+
+      <div class="animate-on-scroll">
+        <div class="stat-num text-amber">10+</div>
+        <div class="text-white/50 text-sm font-semibold mt-1 uppercase tracking-wider">IT Certifications</div>
+      </div>
+
+      <div class="animate-on-scroll" style="transition-delay:0.1s">
+        <div class="stat-num text-amber">6</div>
+        <div class="text-white/50 text-sm font-semibold mt-1 uppercase tracking-wider">Months Max Duration</div>
+      </div>
+
+      <div class="animate-on-scroll" style="transition-delay:0.2s">
+        <div class="stat-num text-amber">24/7</div>
+        <div class="text-white/50 text-sm font-semibold mt-1 uppercase tracking-wider">Faculty Support</div>
+      </div>
+
+      <div class="animate-on-scroll" style="transition-delay:0.3s">
+        <div class="stat-num text-amber">2×</div>
+        <div class="text-white/50 text-sm font-semibold mt-1 uppercase tracking-wider">Annual Intake</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ██████████████████████████████████████████████████████
+     ABOUT SNAPSHOT
+     ██████████████████████████████████████████████████████ -->
+<section id="about" class="py-24 bg-surface">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+
+      <!-- Text -->
+      <div class="animate-on-scroll">
+        <p class="text-blue text-xs font-display font-700 uppercase tracking-widest mb-3">About The Institute</p>
+        <h2 class="section-title font-display font-800 text-navy text-3xl md:text-4xl leading-tight mb-6">
+          Where IT Professionals<br/>Are Built, Not Born
+        </h2>
+        <p class="text-slate leading-relaxed mb-5">
+          Symphony Ltd. is a private IT training institute specialising in certification programmes
+          for the networking, Java, database (SQL Server, Oracle), and software industries.
+          With branches spread across multiple locations, we have established ourselves as one
+          of the most trusted training institutes in the region.
+        </p>
+        <p class="text-slate leading-relaxed mb-8">
+          We conduct training on a <strong class="text-navy">half-yearly basis</strong>, beginning
+          with a rigorous entrance examination. This exam-based approach ensures that every student is
+          placed in the class that precisely matches their current knowledge level — whether starting
+          from absolute basics or diving straight into advanced certification topics.
+        </p>
+        <a href="courses.html"
+           class="inline-flex items-center gap-2 text-blue font-display font-700 text-sm hover:gap-4 transition-all duration-200">
+          View All Courses
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        </a>
+      </div>
+
+      <!-- Feature cards grid -->
+      <div class="animate-on-scroll grid grid-cols-2 gap-4" style="transition-delay:0.15s">
+
+        <div class="bg-white rounded-2xl p-6 shadow-card border border-blue/8">
+          <div class="w-10 h-10 bg-blue/10 rounded-xl flex items-center justify-center mb-4">
+            <svg class="w-5 h-5 text-blue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+          </div>
+          <h4 class="font-display font-700 text-navy text-sm mb-2">Entrance-Based Placement</h4>
+          <p class="text-slate text-xs leading-relaxed">Written exam to assess knowledge and place students in the correct class track.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 shadow-card border border-blue/8">
+          <div class="w-10 h-10 bg-amber/10 rounded-xl flex items-center justify-center mb-4">
+            <svg class="w-5 h-5 text-amber" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+          </div>
+          <h4 class="font-display font-700 text-navy text-sm mb-2">Lab Open Till 9 PM</h4>
+          <p class="text-slate text-xs leading-relaxed">Access fully-equipped labs for extended practice sessions throughout your course period.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 shadow-card border border-blue/8">
+          <div class="w-10 h-10 bg-blue/10 rounded-xl flex items-center justify-center mb-4">
+            <svg class="w-5 h-5 text-blue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          </div>
+          <h4 class="font-display font-700 text-navy text-sm mb-2">Library Facilities</h4>
+          <p class="text-slate text-xs leading-relaxed">Dedicated library access with a wide range of certification and technical reference materials.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 shadow-card border border-blue/8">
+          <div class="w-10 h-10 bg-amber/10 rounded-xl flex items-center justify-center mb-4">
+            <svg class="w-5 h-5 text-amber" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </div>
+          <h4 class="font-display font-700 text-navy text-sm mb-2">Post-Course Feedback</h4>
+          <p class="text-slate text-xs leading-relaxed">Faculty provides personalised improvement suggestions after final certification examinations.</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ██████████████████████████████████████████████████████
+     FEATURED COURSES GRID
+     (Cards are injected dynamically by JS; skeletons shown as fallback)
+     ██████████████████████████████████████████████████████ -->
+<section id="courses" class="py-24 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    <!-- Header -->
+    <div class="text-center mb-14 animate-on-scroll">
+      <p class="text-blue text-xs font-display font-700 uppercase tracking-widest mb-3">What We Offer</p>
+      <h2 class="section-title center font-display font-800 text-navy text-3xl md:text-4xl mb-4">
+        Featured Courses
+      </h2>
+      <p class="text-slate max-w-xl mx-auto leading-relaxed">
+        Two structured certification tracks based on entrance exam results.
+        Choose the path that matches your existing knowledge level.
+      </p>
+    </div>
+
+    <!-- ── API status banner (hidden by default) ── -->
+    <div id="courses-api-error" class="hidden mb-8 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3">
+      <svg class="w-5 h-5 text-red-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      <div>
+        <p class="text-red-700 text-sm font-semibold">Could not load courses from API</p>
+        <p id="courses-api-error-msg" class="text-red-500 text-xs mt-0.5">Showing default course information instead.</p>
+      </div>
+    </div>
+
+    <!-- ── Course cards grid ── -->
+    <div id="courses-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-8 animate-on-scroll" style="transition-delay:0.1s">
+
+      <!-- ── Skeleton loaders (shown while fetching) ── -->
+      <div id="skeleton-1" class="course-card bg-white rounded-3xl overflow-hidden border border-slate-100 shadow-card p-8">
+        <div class="skeleton h-6 w-32 mb-4"></div>
+        <div class="skeleton h-10 w-48 mb-3"></div>
+        <div class="skeleton h-4 w-full mb-2"></div>
+        <div class="skeleton h-4 w-5/6 mb-6"></div>
+        <div class="flex gap-4">
+          <div class="skeleton h-16 w-28 rounded-xl"></div>
+          <div class="skeleton h-16 w-28 rounded-xl"></div>
+        </div>
+      </div>
+
+      <div id="skeleton-2" class="course-card bg-white rounded-3xl overflow-hidden border border-slate-100 shadow-card p-8">
+        <div class="skeleton h-6 w-32 mb-4"></div>
+        <div class="skeleton h-10 w-48 mb-3"></div>
+        <div class="skeleton h-4 w-full mb-2"></div>
+        <div class="skeleton h-4 w-5/6 mb-6"></div>
+        <div class="flex gap-4">
+          <div class="skeleton h-16 w-28 rounded-xl"></div>
+          <div class="skeleton h-16 w-28 rounded-xl"></div>
+        </div>
+      </div>
+
+    </div><!-- /courses-grid -->
+
+    <!-- View all link -->
+    <div class="text-center mt-10 animate-on-scroll">
+      <a href="courses.html"
+         class="inline-flex items-center gap-2 text-blue border border-blue/30 hover:border-blue font-display font-700 text-sm px-8 py-3 rounded-xl hover:bg-blue hover:text-white transition-all duration-200">
+        View All Courses &amp; Topics
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+      </a>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ██████████████████████████████████████████████████████
+     HOW TO JOIN — 3-STEP FLOW
+     ██████████████████████████████████████████████████████ -->
+<section id="how-to-join" class="py-24 bg-navy relative overflow-hidden">
+
+  <!-- Background decoration -->
+  <div class="absolute inset-0 hero-dots opacity-50 pointer-events-none"></div>
+  <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-blue/10 blur-[80px] pointer-events-none"></div>
+
+  <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    <div class="text-center mb-16 animate-on-scroll">
+      <p class="text-amber text-xs font-display font-700 uppercase tracking-widest mb-3">The Process</p>
+      <h2 class="section-title center font-display font-800 text-white text-3xl md:text-4xl mb-4">
+        How to Join Symphony
+      </h2>
+      <p class="text-white/50 max-w-xl mx-auto">
+        From entrance exam to your first class — here's exactly what to expect.
+      </p>
+    </div>
+
+    <!-- Steps -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
+
+      <!-- Step 1 -->
+      <div class="animate-on-scroll flex flex-col items-center text-center">
+        <div class="relative mb-6">
+          <div class="w-16 h-16 bg-blue rounded-2xl flex items-center justify-center shadow-glow">
+            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+          </div>
+          <span class="absolute -top-2 -right-2 w-6 h-6 bg-amber rounded-full text-navy text-xs font-display font-800 flex items-center justify-center">1</span>
+        </div>
+        <h3 class="font-display font-700 text-white text-lg mb-3">Apply for Entrance Exam</h3>
+        <p class="text-white/50 text-sm leading-relaxed">
+          Visit any branch centre to fill the application form. Select your desired course,
+          provide payment via cash, cheque, or demand draft, and submit your form.
+          You'll receive an acknowledgement with your roll number.
+        </p>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="animate-on-scroll flex flex-col items-center text-center" style="transition-delay:0.15s">
+        <div class="relative mb-6">
+          <div class="w-16 h-16 bg-amber rounded-2xl flex items-center justify-center">
+            <svg class="w-8 h-8 text-navy" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <span class="absolute -top-2 -right-2 w-6 h-6 bg-blue rounded-full text-white text-xs font-display font-800 flex items-center justify-center">2</span>
+        </div>
+        <h3 class="font-display font-700 text-white text-lg mb-3">Sit the Exam &amp; Get Your Result</h3>
+        <p class="text-white/50 text-sm leading-relaxed">
+          Sit the entrance examination on the scheduled date. Results are published on this portal —
+          use your roll number to view your score, your assigned class, applicable course fees,
+          and the last date for payment.
+        </p>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="animate-on-scroll flex flex-col items-center text-center" style="transition-delay:0.3s">
+        <div class="relative mb-6">
+          <div class="w-16 h-16 bg-blue/20 border border-blue/40 rounded-2xl flex items-center justify-center">
+            <svg class="w-8 h-8 text-blue-glow" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+          </div>
+          <span class="absolute -top-2 -right-2 w-6 h-6 bg-amber rounded-full text-navy text-xs font-display font-800 flex items-center justify-center">3</span>
+        </div>
+        <h3 class="font-display font-700 text-white text-lg mb-3">Register &amp; Make Payment</h3>
+        <p class="text-white/50 text-sm leading-relaxed">
+          Visit the accounts department at least 1 day before your class commences.
+          Complete registration, make your payment, and optionally enrol for extended
+          lab sessions ($1,000 at registration; $1,500 if opted post-course).
+        </p>
+      </div>
+
+    </div>
+
+    <div class="text-center mt-14 animate-on-scroll">
+      <a href="results.html"
+         class="inline-flex items-center gap-2 bg-amber hover:bg-amber-light text-navy font-display font-700 text-sm px-8 py-3.5 rounded-xl transition-all duration-200 hover:-translate-y-0.5">
+        Check Your Entrance Result
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+      </a>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ██████████████████████████████████████████████████████
+     WHY JOIN SYMPHONY — BENEFIT CARDS
+     ██████████████████████████████████████████████████████ -->
+<section id="why-join" class="py-24 bg-surface">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    <div class="text-center mb-14 animate-on-scroll">
+      <p class="text-blue text-xs font-display font-700 uppercase tracking-widest mb-3">Our Edge</p>
+      <h2 class="section-title center font-display font-800 text-navy text-3xl md:text-4xl mb-4">
+        Why Choose Symphony Limited?
+      </h2>
+      <p class="text-slate max-w-xl mx-auto leading-relaxed">
+        We don't just hand you a certificate — we make sure you've earned it.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <!-- Benefit 1 -->
+      <div class="benefit-card animate-on-scroll bg-white/60 border border-slate-100 rounded-2xl p-7 shadow-card">
+        <div class="w-11 h-11 bg-blue/10 rounded-xl flex items-center justify-center mb-5">
+          <svg class="w-6 h-6 text-blue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+        </div>
+        <h4 class="font-display font-700 text-navy text-base mb-2">Multiple Branch Locations</h4>
+        <p class="text-slate text-sm leading-relaxed">Branches spread across different locations in the state for easy accessibility.</p>
+      </div>
+
+      <!-- Benefit 2 -->
+      <div class="benefit-card animate-on-scroll bg-white/60 border border-slate-100 rounded-2xl p-7 shadow-card" style="transition-delay:0.08s">
+        <div class="w-11 h-11 bg-amber/10 rounded-xl flex items-center justify-center mb-5">
+          <svg class="w-6 h-6 text-amber" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <h4 class="font-display font-700 text-navy text-base mb-2">24/7 Faculty Guidance</h4>
+        <p class="text-slate text-sm leading-relaxed">Faculty members are available around the clock for lab sessions, assignments, and academic support.</p>
+      </div>
+
+      <!-- Benefit 3 -->
+      <div class="benefit-card animate-on-scroll bg-white/60 border border-slate-100 rounded-2xl p-7 shadow-card" style="transition-delay:0.16s">
+        <div class="w-11 h-11 bg-blue/10 rounded-xl flex items-center justify-center mb-5">
+          <svg class="w-6 h-6 text-blue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>
+        </div>
+        <h4 class="font-display font-700 text-navy text-base mb-2">Fully-Equipped Labs</h4>
+        <p class="text-slate text-sm leading-relaxed">Subject-specific lab setups with extended access hours — open until 9 PM during your course period.</p>
+      </div>
+
+      <!-- Benefit 4 -->
+      <div class="benefit-card animate-on-scroll bg-white/60 border border-slate-100 rounded-2xl p-7 shadow-card" style="transition-delay:0.24s">
+        <div class="w-11 h-11 bg-amber/10 rounded-xl flex items-center justify-center mb-5">
+          <svg class="w-6 h-6 text-amber" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        </div>
+        <h4 class="font-display font-700 text-navy text-base mb-2">Personalised Post-Course Feedback</h4>
+        <p class="text-slate text-sm leading-relaxed">After the final exam, faculty provides individual feedback on areas of improvement and recommended supplementary materials.</p>
+      </div>
+
+      <!-- Benefit 5 -->
+      <div class="benefit-card animate-on-scroll bg-white/60 border border-slate-100 rounded-2xl p-7 shadow-card" style="transition-delay:0.32s">
+        <div class="w-11 h-11 bg-blue/10 rounded-xl flex items-center justify-center mb-5">
+          <svg class="w-6 h-6 text-blue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+        </div>
+        <h4 class="font-display font-700 text-navy text-base mb-2">Comprehensive Prep Materials</h4>
+        <p class="text-slate text-sm leading-relaxed">Course preparation materials, reference guides, and library access to support every stage of your certification journey.</p>
+      </div>
+
+      <!-- Benefit 6 -->
+      <div class="benefit-card animate-on-scroll bg-white/60 border border-slate-100 rounded-2xl p-7 shadow-card" style="transition-delay:0.4s">
+        <div class="w-11 h-11 bg-amber/10 rounded-xl flex items-center justify-center mb-5">
+          <svg class="w-6 h-6 text-amber" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+        </div>
+        <h4 class="font-display font-700 text-navy text-base mb-2">Knowledge-Based Class Placement</h4>
+        <p class="text-slate text-sm leading-relaxed">Entrance exam results determine your class — ensuring you're never bored repeating what you know or lost in advanced content.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ██████████████████████████████████████████████████████
+     QUICK RESULT LOOKUP WIDGET
+     ██████████████████████████████████████████████████████ -->
+<section id="result-lookup" class="py-24 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-2xl mx-auto animate-on-scroll">
+
+      <!-- Card -->
+      <div class="bg-navy rounded-3xl p-8 md:p-12 relative overflow-hidden shadow-card-lg">
+
+        <!-- Background decoration -->
+        <div class="absolute top-0 right-0 w-48 h-48 bg-blue/10 rounded-full blur-[60px] pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 w-32 h-32 bg-amber/8 rounded-full blur-[50px] pointer-events-none"></div>
+
+        <div class="relative">
+          <div class="flex items-center gap-3 mb-2">
+            <div class="w-10 h-10 bg-amber/15 rounded-xl flex items-center justify-center">
+              <svg class="w-5 h-5 text-amber" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            </div>
+            <p class="text-amber text-xs font-display font-700 uppercase tracking-widest">Results Portal</p>
+          </div>
+
+          <h2 class="font-display font-800 text-white text-2xl md:text-3xl mb-3">
+            Check Your Entrance Exam Result
+          </h2>
+          <p class="text-white/50 text-sm leading-relaxed mb-8">
+            Enter the roll number from your acknowledgement card to instantly view your score,
+            class assignment, course fees, and payment deadline.
+          </p>
+
+          <!-- Input row -->
+          <div class="flex flex-col sm:flex-row gap-3 mb-4">
+              <input id="home-roll-input"
+                     type="text"
+                     placeholder="Enter your Roll Number (e.g. SL-001)"
+                     class="result-input flex-1 bg-white border border-gray-300 text-gray-900 placeholder-gray-400 text-sm font-semibold rounded-xl px-5 py-3.5 transition-all duration-200 outline-none focus:ring-2 focus:ring-amber focus:border-amber" />
+              <button id="home-result-btn"
+                      onclick="homeCheckResult()"
+                      class="bg-amber hover:bg-amber-light text-navy font-display font-700 text-sm px-7 py-3.5 rounded-xl transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap flex items-center gap-2">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                  Search
+              </button>
+          </div>
+
+          <!-- Result preview (shown after successful lookup) -->
+          <div id="home-result-card" class="hidden mt-6 bg-white/6 border border-white/12 rounded-2xl p-6">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Error state -->
+          <div id="home-result-error" class="hidden mt-4 flex items-center gap-2 text-red-400 text-sm font-semibold">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            <span id="home-result-error-msg">No record found for this roll number.</span>
+          </div>
+
+          <p class="text-white/25 text-xs mt-5">
+            For full result details including payment instructions, visit the
+            <a href="results.html" class="text-blue-glow hover:underline">Entrance Exam &amp; Results page</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ██████████████████████████████████████████████████████
+     FOOTER
+     ██████████████████████████████████████████████████████ -->
+<footer class="bg-navy border-t border-white/6">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    <!-- Top footer -->
+    <div class="py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+
+      <!-- Brand -->
+      <div class="lg:col-span-1">
+        <a href="index.html" class="flex items-center gap-3 mb-5">
+          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-blue to-blue-glow flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422A12.083 12.083 0 0112 21.5a12.083 12.083 0 01-6.16-10.922L12 14z"/>
+            </svg>
+          </div>
+          <span class="font-display font-700 text-white text-lg tracking-tight">
+            Symphony <span class="text-amber font-300">Limited</span>
+          </span>
+        </a>
+        <p class="text-white/40 text-sm leading-relaxed max-w-xs">
+          A premier private IT training institute for networking, Java, database, and software certification programmes.
+        </p>
+      </div>
+
+      <!-- Quick Links -->
+      <div>
+        <h5 class="font-display font-700 text-white text-sm uppercase tracking-wider mb-5">Quick Links</h5>
+        <ul class="space-y-3">
+          <li><a href="index.html"   class="text-white/50 hover:text-white text-sm transition-colors">Home</a></li>
+          <li><a href="courses.html" class="text-white/50 hover:text-white text-sm transition-colors">Courses</a></li>
+          <li><a href="results.html" class="text-white/50 hover:text-white text-sm transition-colors">Exam &amp; Results</a></li>
+          <li><a href="faq.html"     class="text-white/50 hover:text-white text-sm transition-colors">FAQ</a></li>
+          <li><a href="contact.html" class="text-white/50 hover:text-white text-sm transition-colors">Contact Us</a></li>
+        </ul>
+      </div>
+
+      <!-- Courses -->
+      <div>
+        <h5 class="font-display font-700 text-white text-sm uppercase tracking-wider mb-5">Our Programmes</h5>
+        <ul class="space-y-3">
+          <li><a href="courses.html" class="text-white/50 hover:text-white text-sm transition-colors">Networking Certification</a></li>
+          <li><a href="courses.html" class="text-white/50 hover:text-white text-sm transition-colors">Java Development</a></li>
+          <li><a href="courses.html" class="text-white/50 hover:text-white text-sm transition-colors">SQL Server / Oracle</a></li>
+          <li><a href="courses.html" class="text-white/50 hover:text-white text-sm transition-colors">With Basics Track — $6,000</a></li>
+          <li><a href="courses.html" class="text-white/50 hover:text-white text-sm transition-colors">Without Basics Track — $4,275</a></li>
+        </ul>
+      </div>
+
+      <!-- Contact / Admin -->
+      <div>
+        <h5 class="font-display font-700 text-white text-sm uppercase tracking-wider mb-5">Admin Portal</h5>
+        <p class="text-white/40 text-sm mb-4 leading-relaxed">
+          Manage courses, entrance exams, student results, FAQs, and branch contact information.
+        </p>
+        <a href="admin/dashboard.html"
+           class="inline-flex items-center gap-2 bg-blue/15 border border-blue/30 text-blue-glow hover:bg-blue hover:text-white text-sm font-display font-700 px-5 py-2.5 rounded-xl transition-all duration-200">
+          Admin Dashboard
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- Bottom bar -->
+    <div class="py-6 border-t border-white/6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p class="text-white/30 text-xs">&copy; <span id="footer-year"></span> Symphony Limited. All rights reserved.</p>
+      <p class="text-white/20 text-xs">IT Training &amp; Certification Institute</p>
+    </div>
+
+  </div>
+</footer>
+
+
+<!-- ██████████████████████████████████████████████████████
+     VANILLA JAVASCRIPT — XSS-SAFE & FULLY FUNCTIONAL
+     ██████████████████████████████████████████████████████ -->
+<script>
+"use strict";
+
+/* ═══════════════════════════════════════════════════════
+   § 1.  API CONFIGURATION
+   Update the port to match your running .NET process.
+   ═══════════════════════════════════════════════════════ */
+const API_BASE_URL = "http://localhost:7200/api";
+
+/* ═══════════════════════════════════════════════════════
+   § 2.  SECURE DOM UTILITIES
+   All API data enters the DOM exclusively through txt().
+   The el() helper accepts only our own whitelisted class
+   strings — never raw API values as className arguments.
+   ═══════════════════════════════════════════════════════ */
+
+/** Creates an element, sets className, appends children. */
+function el(tag, className, ...children) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    for (const child of children) {
+        if (child == null) continue;
+        node.appendChild(child);
+    }
+    return node;
+}
+
+/**
+ * SECURITY: wraps createTextNode — the browser treats every
+ * character as plain text. Angle brackets and script tags
+ * are never interpreted as HTML markup.
+ */
+function txt(value) {
+    return document.createTextNode(String(value ?? "—"));
+}
+
+/** Validates a numeric value before formatting. */
+function safeNum(value) {
+    const n = Number(value);
+    return Number.isFinite(n) ? n.toLocaleString() : "—";
+}
+
+/** Builds an SVG icon via createElementNS — no innerHTML involved. */
+function makeSvg(pathD, extraClasses = "") {
+    const NS   = "http://www.w3.org/2000/svg";
+    const svg  = document.createElementNS(NS, "svg");
+    svg.setAttribute("fill",         "none");
+    svg.setAttribute("stroke",       "currentColor");
+    svg.setAttribute("stroke-width", "2");
+    svg.setAttribute("viewBox",      "0 0 24 24");
+    svg.setAttribute("class",        `w-3.5 h-3.5 ${extraClasses}`);
+    const path = document.createElementNS(NS, "path");
+    path.setAttribute("stroke-linecap",  "round");
+    path.setAttribute("stroke-linejoin", "round");
+    path.setAttribute("d", pathD);
+    svg.appendChild(path);
+    return svg;
+}
+
+/* ── SVG path constants (our own literals, never API data) ── */
+const SVG_CHECK  = "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z";
+const SVG_INFO   = "M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z";
+const SVG_ARROW  = "M17 8l4 4m0 0l-4 4m4-4H3";
+const SVG_DONE   = "M5 13l4 4L19 7";
+const SVG_SEARCH = "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z";
+
+
+/* ═══════════════════════════════════════════════════════
+   § 3.  WHITELISTED ACCENT THEME MAP
+   CSS class strings are always chosen from this map via a
+   boolean check. API string values are NEVER concatenated
+   into className — that would open a CSS injection vector.
+   ═══════════════════════════════════════════════════════ */
+const ACCENT = {
+    blue: {
+        badge:  "bg-blue/10 text-blue border-blue/20",
+        icon:   "text-blue",
+        btn:    "mt-5 w-full text-center font-display font-700 text-sm px-6 py-3 rounded-xl transition-all duration-200 hover:-translate-y-0.5 shadow-card bg-blue hover:bg-blue-light text-white",
+        stripe: "h-1.5 bg-gradient-to-r from-blue to-transparent",
+        dot:    "w-1.5 h-1.5 rounded-full bg-blue",
+        info:   "text-blue",
+    },
+    amber: {
+        badge:  "bg-amber/10 text-amber border-amber/20",
+        icon:   "text-amber",
+        btn:    "mt-5 w-full text-center font-display font-700 text-sm px-6 py-3 rounded-xl transition-all duration-200 hover:-translate-y-0.5 shadow-card bg-amber hover:bg-amber-light text-navy",
+        stripe: "h-1.5 bg-gradient-to-r from-amber to-transparent",
+        dot:    "w-1.5 h-1.5 rounded-full bg-amber",
+        info:   "text-amber",
+    },
+};
+
+/* FIX #5 — safe accent resolver guards against unknown colour values */
+function resolveAccent(course) {
+    if (course.color === "blue" || course.trackType === "with-basics") return "blue";
+    return "amber"; // safe default; raw API string is never used as a key directly
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   § 4.  FALLBACK COURSE DATA
+   Spec-accurate data shown when the API is unreachable.
+   Having this prevents the page from showing empty/broken
+   skeleton cards on API failure.
+   ═══════════════════════════════════════════════════════ */
+const FALLBACK_COURSES = [
+    {
+        title:             "IT Certification — With Basics",
+        fee:               6000,
+        durationInMonths:  6,
+        includesBasics:    true,
+    },
+    {
+        title:             "IT Certification — Without Basics",
+        fee:               4275,
+        durationInMonths:  4,
+        includesBasics:    false,
+    },
+];
+
+
+/* ═══════════════════════════════════════════════════════
+   § 5.  DATA MAPPER
+   Converts C# API property names to the UI schema.
+   FIX #7 — null guard added: returns null on invalid input
+   so renderCourseCard can safely skip it.
+   ═══════════════════════════════════════════════════════ */
+function enrichCourseData(apiCourse) {
+    // FIX #7: Guard against null/undefined items in the API array
+    if (!apiCourse || typeof apiCourse !== "object") return null;
+
+    const isBasics = Boolean(apiCourse.includesBasics);
+    return {
+        name:      String(apiCourse.title             ?? "Untitled Course"),
+        fees:      apiCourse.fee,
+        duration:  (apiCourse.durationInMonths ?? "?") + " Months",
+        trackType: isBasics ? "with-basics" : "without-basics",
+        badge:     isBasics ? "Includes Foundation Training" : "Advanced / Direct Entry",
+        description: isBasics
+            ? "Designed for participants with little-to-no prior IT knowledge. Covers foundational concepts from the ground up before progressing into advanced certification-level topics."
+            : "For participants who already possess foundational IT knowledge. Training begins directly at the certification-level syllabus — no time spent revisiting basics you already know.",
+        subjects: isBasics
+            ? ["Networking Fundamentals", "Java Programming Basics", "SQL Server", "Oracle Database"]
+            : ["Advanced Networking", "Java Certification Track", "SQL Server Advanced", "Oracle Advanced"],
+        color: isBasics ? "blue" : "amber",
+    };
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   § 6.  COURSE CARD RENDERER
+   Returns a DOM node — no innerHTML with API data anywhere.
+   ═══════════════════════════════════════════════════════ */
+function renderCourseCard(rawCourse) {
+    const course = enrichCourseData(rawCourse);
+    if (!course) return null; // FIX #7: skip null items gracefully
+
+    // FIX #5: use resolveAccent() — never ACCENT[apiString] directly
+    const cls = ACCENT[resolveAccent(course)];
+
+    /* Topic pills */
+    const topicWrap = el("div", "flex flex-wrap gap-2");
+    course.subjects.forEach(subject => {
+        topicWrap.appendChild(
+            el("span",
+                "inline-flex items-center gap-1.5 text-xs font-semibold text-slate bg-surface px-3 py-1 rounded-full border border-slate-100",
+                el("span", cls.dot),
+                txt(subject)  // API data → Text node ✓
+            )
+        );
+    });
+
+    const topicsLabel = el("p", "text-xs font-display font-700 text-slate-light uppercase tracking-wider mb-3");
+    topicsLabel.textContent = "Topics Covered";
+    const topicsSection = el("div", "mb-6", topicsLabel, topicWrap);
+
+    /* Lab note: static markup only — no API data — innerHTML is safe here */
+    const labNote = el("p", "text-xs text-slate leading-relaxed");
+    labNote.innerHTML = "Optional extended lab sessions: <strong class=\"text-navy\">$1,000</strong> at registration · <strong class=\"text-navy\">$1,500</strong> if opted after course completion.";
+
+    /* CTA link — href is our own literal, not from API */
+    const cta = el("a", cls.btn);
+    cta.setAttribute("href", "courses.html");
+    cta.textContent = "View Full Course Details";
+
+    /* Fee & duration boxes */
+    const feeBox = el("div", "bg-surface rounded-xl p-4 text-center",
+        el("p", "text-xs font-semibold text-slate-light uppercase tracking-wider mb-1", txt("Course Fee")),
+        el("p", "font-display font-800 text-navy text-2xl", txt("$" + safeNum(course.fees)))
+    );
+    const durBox = el("div", "bg-surface rounded-xl p-4 text-center",
+        el("p", "text-xs font-semibold text-slate-light uppercase tracking-wider mb-1", txt("Duration")),
+        el("p", "font-display font-800 text-navy text-2xl", txt(course.duration))
+    );
+
+    const body = el("div", "p-8 flex flex-col flex-1",
+        el("div", `inline-flex items-center gap-1.5 self-start text-xs font-display font-700 border rounded-full px-3 py-1 mb-5 ${cls.badge}`,
+            makeSvg(SVG_CHECK, cls.icon),
+            txt(course.badge)  // API data → Text node ✓
+        ),
+        el("h3", "font-display font-800 text-navy text-xl md:text-2xl mb-3", txt(course.name)),
+        el("p",  "text-slate text-sm leading-relaxed mb-6",                  txt(course.description)),
+        el("div", "grid grid-cols-2 gap-4 mb-6", feeBox, durBox),
+        topicsSection,
+        el("div", "mt-auto pt-5 border-t border-slate-100 flex items-start gap-2",
+            makeSvg(SVG_INFO, `${cls.info} mt-0.5 flex-shrink-0 w-4 h-4`),
+            labNote
+        ),
+        cta
+    );
+
+    return el("div",
+        "course-card bg-white rounded-3xl overflow-hidden border border-slate-100 shadow-card flex flex-col",
+        el("div", cls.stripe),
+        body
+    );
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   § 7.  LOAD COURSES FROM API
+   FIX #4 — on failure, removes skeletons and renders
+   fallback data so the section is never left broken.
+   FIX #8 — replaceChildren() replaces grid.innerHTML = ""
+   ═══════════════════════════════════════════════════════ */
+async function loadCourses() {
+    const grid        = document.getElementById("courses-grid");
+    const errorBanner = document.getElementById("courses-api-error");
+
+    /** Clears skeleton loaders and appends rendered cards. */
+    function renderAll(courses) {
+        // FIX #8: replaceChildren() is explicit and avoids innerHTML
+        grid.replaceChildren();
+        courses.forEach(rawCourse => {
+            const card = renderCourseCard(rawCourse);
+            if (card) grid.appendChild(card); // FIX #7: null items skipped
+        });
+    }
+
+    try {
+        const controller = new AbortController();
+        const timeout    = setTimeout(() => controller.abort(), 8000);
+
+        const response = await fetch(`${API_BASE_URL}/Courses`, {
+            headers: { "Accept": "application/json" },
+            signal:  controller.signal,
+        });
+        clearTimeout(timeout);
+
+        if (!response.ok) throw new Error(`API returned ${response.status}`);
+
+        const courses = await response.json();
+        if (!Array.isArray(courses) || courses.length === 0) throw new Error("Empty response");
+
+        renderAll(courses);
+        console.info(`[Symphony] ✅ Loaded ${courses.length} course(s) from API.`);
+
+    } catch (err) {
+        // FIX #4: render fallback so skeletons never persist
+        renderAll(FALLBACK_COURSES);
+        errorBanner.classList.remove("hidden");
+        console.warn("[Symphony] ⚠️ Course API error — showing fallback data:", err.message);
+    }
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   § 8.  RESULT LOOKUP — BUTTON LOADING STATE HELPER
+   FIX #3 — this function was missing entirely.
+   Builds spinner / reset states via DOM, not innerHTML.
+   ═══════════════════════════════════════════════════════ */
+function setBtnLoading(btn, isLoading) {
+    btn.replaceChildren();
+    const NS  = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("viewBox", "0 0 24 24");
+
+    if (isLoading) {
+        svg.setAttribute("class", "w-4 h-4 animate-spin");
+        const circle = document.createElementNS(NS, "circle");
+        circle.setAttribute("cx", "12"); circle.setAttribute("cy", "12");
+        circle.setAttribute("r",  "10"); circle.setAttribute("stroke", "currentColor");
+        circle.setAttribute("stroke-width", "4"); circle.setAttribute("class", "opacity-25");
+        const path = document.createElementNS(NS, "path");
+        path.setAttribute("fill", "currentColor"); path.setAttribute("class", "opacity-75");
+        path.setAttribute("d", "M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z");
+        svg.append(circle, path);
+        btn.append(svg, txt(" Searching…"));
+    } else {
+        svg.setAttribute("class", "w-4 h-4");
+        const path = document.createElementNS(NS, "path");
+        path.setAttribute("stroke",          "currentColor");
+        path.setAttribute("stroke-width",    "2.5");
+        path.setAttribute("stroke-linecap",  "round");
+        path.setAttribute("stroke-linejoin", "round");
+        path.setAttribute("d", SVG_SEARCH);
+        svg.appendChild(path);
+        btn.append(svg, txt(" Search"));
+    }
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   § 9.  BUILD RESULT CARD
+   FIX #2 — this function was missing entirely.
+   Builds the result summary card via DOM nodes.
+   Every API field is written through txt() — never innerHTML.
+   ═══════════════════════════════════════════════════════ */
+function buildResultCard(result) {
+    /* Normalise C# property names — adjust keys to match your API */
+    const studentName = String(result.studentName   || result.name         || "—");
+    const rollNo      = String(result.rollNumber    || result.roll         || "—");
+    const score       = String(result.marksSecured  ?? result.score        ?? "—");
+    const allocClass  = String(result.allocatedClass || result.className   || "—");
+    const payBy       = String(result.paymentLastDate || result.payBy      || "—");
+    const feesRaw     = result.courseFees ?? result.fees;
+    const feesDisp    = Number.isFinite(Number(feesRaw)) ? "$" + safeNum(feesRaw) : "—";
+
+    /* "Result Found" header */
+    const NS       = "http://www.w3.org/2000/svg";
+    const checkSvg = document.createElementNS(NS, "svg");
+    checkSvg.setAttribute("class", "w-4 h-4 text-green-400");
+    checkSvg.setAttribute("fill",  "none");
+    checkSvg.setAttribute("stroke", "currentColor");
+    checkSvg.setAttribute("stroke-width", "2.5");
+    checkSvg.setAttribute("viewBox", "0 0 24 24");
+    const checkPath = document.createElementNS(NS, "path");
+    checkPath.setAttribute("stroke-linecap",  "round");
+    checkPath.setAttribute("stroke-linejoin", "round");
+    checkPath.setAttribute("d", SVG_DONE);
+    checkSvg.appendChild(checkPath);
+
+    const foundBadge = el("span", "text-green-400 font-display font-700 text-sm");
+    foundBadge.textContent = "Result Found";
+    const header = el("div", "flex items-center gap-2 mb-5",
+        el("div", "w-8 h-8 bg-green-500/15 rounded-full flex items-center justify-center", checkSvg),
+        foundBadge
+    );
+
+    /* Data cells helper */
+    function cell(labelStr, valueStr, valueCls) {
+        const lbl = el("p", "text-white/35 text-xs uppercase tracking-wider mb-0.5");
+        lbl.textContent = labelStr;         // our own literal string ✓
+        const val = el("p", valueCls);
+        val.appendChild(txt(valueStr));     // API data → Text node ✓
+        return el("div", null, lbl, val);
+    }
+
+    const dataGrid = el("div", "grid grid-cols-2 gap-3 text-sm",
+        cell("Roll Number",     rollNo,     "text-white font-display font-700"),
+        cell("Student Name",    studentName,"text-white font-display font-700"),
+        cell("Marks Secured",   score,      "text-white font-display font-700"),
+        cell("Allocated Class", allocClass, "text-white font-display font-700"),
+        cell("Course Fees",     feesDisp,   "text-amber font-display font-800"),
+        cell("Pay Before",      payBy,      "text-red-400 font-display font-700")
+    );
+
+    /* CTA — href uses setAttribute, not innerHTML */
+    const arrowSvg = document.createElementNS(NS, "svg");
+    arrowSvg.setAttribute("class",        "w-3.5 h-3.5");
+    arrowSvg.setAttribute("fill",         "none");
+    arrowSvg.setAttribute("stroke",       "currentColor");
+    arrowSvg.setAttribute("stroke-width", "2.5");
+    arrowSvg.setAttribute("viewBox",      "0 0 24 24");
+    const arrowPath = document.createElementNS(NS, "path");
+    arrowPath.setAttribute("stroke-linecap",  "round");
+    arrowPath.setAttribute("stroke-linejoin", "round");
+    arrowPath.setAttribute("d", SVG_ARROW);
+    arrowSvg.appendChild(arrowPath);
+
+    const ctaLink = el("a",
+        "mt-5 w-full inline-flex items-center justify-center gap-2 bg-white/8 hover:bg-white/15 border border-white/15 text-white font-display font-700 text-xs px-5 py-2.5 rounded-xl transition-all duration-200",
+        txt("View Full Details & Payment Info"),
+        arrowSvg
+    );
+    // encodeURIComponent called before setAttribute — not inside innerHTML ✓
+    ctaLink.setAttribute("href", `results.html?roll=${encodeURIComponent(rollNo)}`);
+
+    return el("div", null, header, dataGrid, ctaLink);
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   § 10. HOME RESULT LOOKUP
+   FIX #1 — this function was missing entirely.
+   Called by the onclick on the Search button in the HTML.
+   ═══════════════════════════════════════════════════════ */
+async function homeCheckResult() {
+    const input  = document.getElementById("home-roll-input");
+    const btn    = document.getElementById("home-result-btn");
+    const card   = document.getElementById("home-result-card");
+    const errEl  = document.getElementById("home-result-error");
+    const errMsg = document.getElementById("home-result-error-msg");
+    const rollNo = input.value.trim();
+
+    /* Reset previous state */
+    card.classList.add("hidden");
+    errEl.classList.add("hidden");
+
+    if (!rollNo) {
+        errMsg.textContent = "Please enter your roll number.";
+        errEl.classList.remove("hidden");
+        input.focus();
+        return;
+    }
+
+    btn.disabled = true;
+    setBtnLoading(btn, true);
+
+    try {
+        const controller = new AbortController();
+        const timeout    = setTimeout(() => controller.abort(), 8000);
+
+        const response = await fetch(
+            `${API_BASE_URL}/Results/${encodeURIComponent(rollNo)}`,
+            { method: "GET", headers: { "Accept": "application/json" }, signal: controller.signal }
+        );
+        clearTimeout(timeout);
+
+        if (response.status === 404) throw new Error("NO_RECORD");
+        if (!response.ok)            throw new Error(`Server error: ${response.status}`);
+
+        const result = await response.json();
+        card.replaceChildren(buildResultCard(result));
+        card.classList.remove("hidden");
+
+    } catch (err) {
+        errMsg.textContent = "";
+        if (err.name === "AbortError") {
+            errMsg.textContent = "Request timed out. Please try again.";
+        } else if (err.message === "NO_RECORD") {
+            /* FIX: user input written via txt(), not interpolated into a string */
+            errMsg.append(txt('No record found for roll number "'), txt(rollNo), txt('". Please verify and try again.'));
+        } else if (err.message.includes("Failed to fetch")) {
+            errMsg.textContent = "Could not connect to the server. Please try again later.";
+        } else {
+            errMsg.textContent = "An unexpected error occurred. Please try again.";
+        }
+        errEl.classList.remove("hidden");
+
+    } finally {
+        btn.disabled = false;
+        setBtnLoading(btn, false);
+    }
+}
+
+
+/* ═══════════════════════════════════════════════════════
+   § 11. MOBILE MENU, SCROLL SHADOW, ANIMATIONS
+   ═══════════════════════════════════════════════════════ */
+document.getElementById("hamburger").addEventListener("click", function () {
+    const menu   = document.getElementById("mobile-menu");
+    const isOpen = menu.classList.contains("open");
+    menu.classList.toggle("open",    !isOpen);
+    menu.classList.toggle("closed",   isOpen);
+    document.getElementById("ham-open").classList.toggle("hidden",  !isOpen);
+    document.getElementById("ham-close").classList.toggle("hidden",  isOpen);
+});
+
+window.addEventListener("scroll", () => {
+    document.getElementById("navbar").style.boxShadow =
+        window.scrollY > 20 ? "0 4px 24px rgba(0,0,0,0.3)" : "none";
+}, { passive: true });
+
+/* FIX #6 — renamed forEach parameter from `el` to `node`
+   to avoid shadowing the global el() DOM utility function  */
+const scrollObserver = new IntersectionObserver((entries) => {
+    entries.forEach(node => {
+        if (node.isIntersecting) {
+            node.target.classList.add("visible");
+            scrollObserver.unobserve(node.target);
+        }
+    });
+}, { threshold: 0.12 });
+document.querySelectorAll(".animate-on-scroll").forEach(node => scrollObserver.observe(node));
+
+/* Enter key support for the result lookup widget */
+document.getElementById("home-roll-input")
+    ?.addEventListener("keydown", e => { if (e.key === "Enter") homeCheckResult(); });
+
+document.getElementById("footer-year").textContent = new Date().getFullYear();
+
+/* ─── Init ─────────────────────────────────────────── */
+document.addEventListener("DOMContentLoaded", loadCourses);
+</script>
+
+</body>
+</html>

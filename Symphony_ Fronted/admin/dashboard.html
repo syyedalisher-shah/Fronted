@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Symphony Admin — Dashboard</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Instrument Serif"', 'serif'],
+            sans:  ['"DM Sans"', 'sans-serif'],
+            mono:  ['"DM Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ── Reset & base ───────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #f7f7f5;
+      color: #0f1117;
+      display: flex;
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       SIDEBAR
+    ═══════════════════════════════════════════════════════ */
+    .sidebar {
+      width: 240px;
+      min-width: 240px;
+      background: #0f1117;
+      height: 100vh;
+      position: fixed;
+      top: 0; left: 0;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid rgba(255,255,255,0.06);
+      z-index: 50;
+      transition: transform 0.3s cubic-bezier(0.16,1,0.3,1);
+    }
+    .sidebar-brand {
+      padding: 20px 20px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding-bottom: 18px;
+      flex-shrink: 0;
+    }
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 10px;
+    }
+    .sidebar-nav::-webkit-scrollbar { width: 4px; }
+    .sidebar-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 4px; }
+
+    /* Nav section label */
+    .nav-section {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: rgba(247,247,245,0.25);
+      padding: 14px 10px 6px;
+    }
+
+    /* Nav item */
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      color: rgba(247,247,245,0.5);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      user-select: none;
+      text-decoration: none;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.05); color: rgba(247,247,245,0.85); }
+    .nav-item.active {
+      background: rgba(29,78,216,0.2);
+      color: #93c5fd;
+    }
+    .nav-item.active .nav-icon { color: #60a5fa; }
+    .nav-icon { width: 16px; height: 16px; flex-shrink: 0; }
+
+    /* Sidebar footer */
+    .sidebar-footer {
+      padding: 14px 10px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      flex-shrink: 0;
+    }
+    .user-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+    .user-avatar {
+      width: 28px; height: 28px;
+      background: rgba(29,78,216,0.3);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: #93c5fd;
+      flex-shrink: 0;
+    }
+    .logout-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 8px 10px;
+      border: none;
+      background: none;
+      color: rgba(247,247,245,0.35);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: background 0.15s, color 0.15s;
+      margin-top: 2px;
+    }
+    .logout-btn:hover {
+      background: rgba(220,38,38,0.12);
+      color: #fca5a5;
+    }
+
+    /* Mobile overlay */
+    .sidebar-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 40;
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       MAIN CONTENT
+    ═══════════════════════════════════════════════════════ */
+    .main {
+      margin-left: 240px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-width: 0;
+    }
+
+    /* Top bar */
+    .topbar {
+      height: 56px;
+      background: #fff;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      position: sticky;
+      top: 0; z-index: 30;
+      flex-shrink: 0;
+    }
+    .page-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.15rem;
+      font-weight: 400;
+      color: #0f1117;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .token-badge {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: .06em;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #15803d;
+      padding: 3px 10px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .token-badge .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #15803d;
+      animation: pulse 2s infinite;
+    }
+    .hamburger {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      color: #6b7280;
+    }
+
+    /* Content area */
+    .content {
+      flex: 1;
+      padding: 28px;
+      overflow-y: auto;
+    }
+
+    /* ═══════════════════════════════════════════════════════
+       DASHBOARD PANELS
+    ═══════════════════════════════════════════════════════ */
+    .panel { display: none; animation: fadeUp 0.3s ease forwards; }
+    .panel.active { display: block; }
+
+    /* Stat cards */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .stat-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: #9ca3af;
+      margin-bottom: 8px;
+    }
+    .stat-value {
+      font-family: 'Instrument Serif', serif;
+      font-size: 2.25rem;
+      color: #0f1117;
+      line-height: 1;
+    }
+
+    /* Section card */
+    .section-card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .section-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .section-title {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: #6b7280;
+    }
+
+    /* Table */
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: #9ca3af;
+      padding: 10px 16px;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+      background: #fafafa;
+    }
+    .data-table td {
+      padding: 12px 16px;
+      font-size: 13px;
+      color: #374151;
+      border-bottom: 1px solid #f3f4f6;
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: #fafafa; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .04em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid;
+    }
+    .badge-green  { background: #f0fdf4; border-color: #bbf7d0; color: #15803d; }
+    .badge-amber  { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+    .badge-red    { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+    .badge-blue   { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+
+    /* Action buttons */
+    .btn-sm {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 6px;
+      border: 1px solid;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-primary-sm {
+      background: #1d4ed8; border-color: #1d4ed8;
+      color: #fff;
+    }
+    .btn-primary-sm:hover { background: #1e40af; }
+    .btn-ghost-sm {
+      background: transparent; border-color: #e5e7eb;
+      color: #6b7280;
+    }
+    .btn-ghost-sm:hover { background: #f3f4f6; }
+    .btn-danger-sm {
+      background: transparent; border-color: #fecaca;
+      color: #b91c1c;
+    }
+    .btn-danger-sm:hover { background: #fef2f2; }
+
+    /* Empty state */
+    .empty-state {
+      padding: 48px 20px;
+      text-align: center;
+      color: #9ca3af;
+    }
+    .empty-icon { font-size: 2rem; margin-bottom: 8px; }
+    .empty-title { font-size: 14px; font-weight: 600; color: #6b7280; margin-bottom: 4px; }
+    .empty-desc  { font-size: 12px; }
+
+    /* Loading row */
+    .skeleton-row td { padding: 14px 16px; }
+    .skeleton-cell {
+      height: 12px;
+      background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
+      background-size: 400% 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: 4px;
+    }
+
+    /* ── Animations ─────────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes shimmer {
+      0%   { background-position: 200% center; }
+      100% { background-position: -200% center; }
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; }
+      50%      { opacity: 0.4; }
+    }
+
+    /* ── Responsive ─────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-overlay { display: block; }
+      .main { margin-left: 0; }
+      .hamburger { display: flex; }
+      .content { padding: 16px; }
+      .topbar { padding: 0 16px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ── Mobile overlay ─────────────────────────────────────── -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SIDEBAR
+═══════════════════════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+
+  <!-- Brand -->
+  <div class="sidebar-brand">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:30px;height:30px;background:#1d4ed8;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <svg style="width:16px;height:16px;color:#fff;" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422A12.083 12.083 0 0112 21.5a12.083 12.083 0 01-6.16-10.922L12 14z"/>
+        </svg>
+      </div>
+      <div>
+        <p style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:rgba(247,247,245,0.3);">Symphony</p>
+        <p style="font-size:12px;font-weight:600;color:#f7f7f5;line-height:1.2;">Admin Portal</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="sidebar-nav">
+
+    <div class="nav-section">Overview</div>
+    <a class="nav-item active" data-panel="overview" onclick="switchPanel('overview', this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </a>
+
+    <div class="nav-section">Academics</div>
+    <a class="nav-item" data-panel="courses" onclick="switchPanel('courses', this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+      Courses
+    </a>
+    <a class="nav-item" data-panel="exams" onclick="switchPanel('exams', this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      Exam Schedule
+    </a>
+    <a class="nav-item" data-panel="results" onclick="switchPanel('results', this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      Results
+      <span id="resultsCountBadge" style="margin-left:auto;background:rgba(29,78,216,0.2);color:#93c5fd;font-family:'DM Mono',monospace;font-size:9px;padding:1px 7px;border-radius:999px;display:none;">0</span>
+    </a>
+
+    <div class="nav-section">Content</div>
+    <a class="nav-item" data-panel="faqs" onclick="switchPanel('faqs', this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      FAQs
+    </a>
+    <a class="nav-item" data-panel="branches" onclick="switchPanel('branches', this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+      Branch Centres
+    </a>
+
+    <div class="nav-section">Public Site</div>
+    <a class="nav-item" href="../index.html" target="_blank">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+      View Live Site
+    </a>
+  </nav>
+
+  <!-- User / logout -->
+  <div class="sidebar-footer">
+    <div class="user-row">
+      <div class="user-avatar" id="userAvatar">A</div>
+      <div style="flex:1;min-width:0;">
+        <p style="font-size:12px;font-weight:600;color:#f7f7f5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" id="userNameDisplay">admin</p>
+        <p style="font-size:10px;color:rgba(247,247,245,0.3);font-family:'DM Mono',monospace;">Administrator</p>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="handleLogout()">
+      <svg style="width:14px;height:14px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      Sign out
+    </button>
+  </div>
+</aside>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     MAIN CONTENT
+═══════════════════════════════════════════════════════════ -->
+<div class="main">
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button class="hamburger" onclick="toggleSidebar()" aria-label="Toggle menu">
+        <svg style="width:20px;height:20px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+      <h1 class="page-title" id="pageTitle">Dashboard</h1>
+    </div>
+    <div class="topbar-right">
+      <div class="token-badge">
+        <span class="dot"></span>
+        <span id="tokenExpiry">Session active</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Content panels -->
+  <main class="content">
+
+    <!-- ── OVERVIEW PANEL ─────────────────────────────────── -->
+    <div class="panel active" id="panel-overview">
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Courses</div>
+          <div class="stat-value" id="stat-courses">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Exam Results</div>
+          <div class="stat-value" id="stat-results">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Next Exam</div>
+          <div class="stat-value" id="stat-exam" style="font-size:1.1rem;padding-top:6px;">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">FAQs Published</div>
+          <div class="stat-value" id="stat-faqs">—</div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-title">Recent Results</span>
+          <button class="btn-sm btn-ghost-sm" onclick="switchPanel('results', document.querySelector('[data-panel=results]'))">
+            View All
+          </button>
+        </div>
+        <div id="recentResultsBody">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Roll Number</th>
+                <th>Student Name</th>
+                <th>Class</th>
+                <th>Fees</th>
+                <th>Pay By</th>
+              </tr>
+            </thead>
+            <tbody id="recentResultsRows">
+              <!-- Skeleton rows shown while loading -->
+              <tr class="skeleton-row"><td><div class="skeleton-cell" style="width:80px;"></div></td><td><div class="skeleton-cell" style="width:130px;"></div></td><td><div class="skeleton-cell" style="width:90px;"></div></td><td><div class="skeleton-cell" style="width:60px;"></div></td><td><div class="skeleton-cell" style="width:80px;"></div></td></tr>
+              <tr class="skeleton-row"><td><div class="skeleton-cell" style="width:80px;"></div></td><td><div class="skeleton-cell" style="width:110px;"></div></td><td><div class="skeleton-cell" style="width:90px;"></div></td><td><div class="skeleton-cell" style="width:60px;"></div></td><td><div class="skeleton-cell" style="width:80px;"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── RESULTS PANEL ──────────────────────────────────── -->
+    <div class="panel" id="panel-results">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-title">All Exam Results</span>
+          <button class="btn-sm btn-primary-sm" onclick="openCreateResultModal()">
+            + Enter Result
+          </button>
+        </div>
+        <div id="resultsTableWrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Roll No.</th>
+                <th>Student Name</th>
+                <th>Marks</th>
+                <th>Allocated Class</th>
+                <th>Course Fees</th>
+                <th>Pay Before</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="resultsTableBody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── EXAMS PANEL ────────────────────────────────────── -->
+    <div class="panel" id="panel-exams">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-title">Exam Schedule</span>
+          <button class="btn-sm btn-primary-sm" onclick="openCreateExamModal()">
+            + Schedule Exam
+          </button>
+        </div>
+        <div id="examsTableWrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Venue</th>
+                <th>Exam Fee</th>
+                <th>Results</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="examsTableBody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── COURSES PANEL ──────────────────────────────────── -->
+    <div class="panel" id="panel-courses">
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-title">Courses</span>
+        </div>
+        <div id="coursesTableWrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Course Title</th>
+                <th>Track</th>
+                <th>Duration</th>
+                <th>Fee</th>
+              </tr>
+            </thead>
+            <tbody id="coursesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── FAQS / BRANCHES — placeholder panels ──────────── -->
+    <div class="panel" id="panel-faqs">
+      <div class="empty-state">
+        <div class="empty-icon">❓</div>
+        <div class="empty-title">FAQs Management</div>
+        <div class="empty-desc">Coming in Phase 3 — FAQ CRUD will be built here.</div>
+      </div>
+    </div>
+    <div class="panel" id="panel-branches">
+      <div class="empty-state">
+        <div class="empty-icon">🏢</div>
+        <div class="empty-title">Branch Centres</div>
+        <div class="empty-desc">Coming in Phase 3 — Branch management will be built here.</div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+
+<script>
+"use strict";
+
+/* ═══════════════════════════════════════════════════════════
+   § 1  CONFIGURATION
+   ═══════════════════════════════════════════════════════════ */
+const API_BASE_URL = "https://localhost:7200/api";  // ← update port
+const LOGIN_PATH   = "login.html";
+const TOKEN_KEY    = "symphony_admin_token";
+const USER_KEY     = "symphony_admin_user";
+const EXPIRY_KEY   = "symphony_token_expiry";
+
+/* ═══════════════════════════════════════════════════════════
+   § 2  AUTH GUARD
+   Runs immediately — redirect to login if no valid session.
+   ═══════════════════════════════════════════════════════════ */
+(function authGuard() {
+  const token  = sessionStorage.getItem(TOKEN_KEY);
+  const expiry = sessionStorage.getItem(EXPIRY_KEY);
+
+  if (!token) {
+    window.location.replace(LOGIN_PATH);
+    return;
+  }
+
+  if (expiry && new Date(expiry) <= new Date()) {
+    clearSession();
+    window.location.replace(LOGIN_PATH + "?reason=expired");
+    return;
+  }
+
+  // Display username
+  const username = sessionStorage.getItem(USER_KEY) || "admin";
+  document.getElementById("userNameDisplay").textContent = username;
+  document.getElementById("userAvatar").textContent = username[0].toUpperCase();
+
+  // Show token expiry in topbar
+  if (expiry) {
+    const exp = new Date(expiry);
+    document.getElementById("tokenExpiry").textContent =
+      "Expires " + exp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  }
+})();
+
+
+/* ═══════════════════════════════════════════════════════════
+   § 3  SECURE FETCH WRAPPER
+   ═══════════════════════════════════════════════════════════
+   Every API call in this file goes through secureFetch().
+   It automatically:
+     ① Attaches the JWT as a Bearer token in Authorization header
+     ② Intercepts 401 Unauthorized — clears session, redirects to login
+     ③ Returns the parsed JSON body or throws a typed error
+
+   SECURITY NOTE: The token is read from sessionStorage at
+   call-time (not captured in a closure) so it always reflects
+   the current session state.
+   ═══════════════════════════════════════════════════════════ */
+async function secureFetch(url, options = {}) {
+  const token = sessionStorage.getItem(TOKEN_KEY);
+
+  const headers = {
+    "Content-Type": "application/json",
+    "Accept":       "application/json",
+    ...(options.headers || {}),
+    // Overwrite any existing Authorization — always use current token
+    "Authorization": `Bearer ${token}`,
+  };
+
+  const controller = new AbortController();
+  const timeout    = setTimeout(() => controller.abort(), 12000);
+
+  let response;
+  try {
+    response = await fetch(url, {
+      ...options,
+      headers,
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timeout);
+  }
+
+  // ── 401 handling: session expired or token rejected ──────
+  if (response.status === 401) {
+    clearSession();
+    window.location.replace(LOGIN_PATH + "?reason=unauthorized");
+    // Throw to halt any further processing in the calling function
+    throw new Error("SESSION_EXPIRED");
+  }
+
+  // ── Non-OK response: extract server error message ────────
+  if (!response.ok) {
+    let detail = `Server error: ${response.status}`;
+    try {
+      const body = await response.json();
+      detail = body.detail || body.title || detail;
+    } catch { /* ignore parse errors */ }
+    throw new Error(detail);
+  }
+
+  // ── 204 No Content: return null (no body to parse) ───────
+  if (response.status === 204) return null;
+
+  return response.json();
+}
+
+
+/* ═══════════════════════════════════════════════════════════
+   § 4  LOGOUT
+   ═══════════════════════════════════════════════════════════ */
+function handleLogout() {
+  clearSession();
+  window.location.replace(LOGIN_PATH);
+}
+
+function clearSession() {
+  sessionStorage.removeItem(TOKEN_KEY);
+  sessionStorage.removeItem(USER_KEY);
+  sessionStorage.removeItem(EXPIRY_KEY);
+}
+
+
+/* ═══════════════════════════════════════════════════════════
+   § 5  PANEL / SIDEBAR NAVIGATION
+   ═══════════════════════════════════════════════════════════ */
+const PANEL_TITLES = {
+  overview: "Dashboard",
+  courses:  "Courses",
+  exams:    "Exam Schedule",
+  results:  "Results",
+  faqs:     "FAQs",
+  branches: "Branch Centres",
+};
+
+let currentPanel = "overview";
+
+function switchPanel(panelId, linkEl) {
+  // Hide current panel
+  document.getElementById(`panel-${currentPanel}`)?.classList.remove("active");
+  // Show new panel
+  const newPanel = document.getElementById(`panel-${panelId}`);
+  if (!newPanel) return;
+  newPanel.classList.add("active");
+  currentPanel = panelId;
+
+  // Update nav active state
+  document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
+  if (linkEl) linkEl.classList.add("active");
+
+  // Update page title
+  document.getElementById("pageTitle").textContent = PANEL_TITLES[panelId] || panelId;
+
+  // Close sidebar on mobile
+  closeSidebar();
+
+  // Load panel data
+  loadPanelData(panelId);
+}
+
+function loadPanelData(panelId) {
+  switch (panelId) {
+    case "overview": loadOverview();    break;
+    case "results":  loadResults();     break;
+    case "exams":    loadExams();       break;
+    case "courses":  loadCourses();     break;
+  }
+}
+
+/* ── Sidebar mobile ─────────────────────────────────────── */
+function toggleSidebar() {
+  document.getElementById("sidebar").classList.toggle("open");
+  document.getElementById("sidebarOverlay").style.display =
+    document.getElementById("sidebar").classList.contains("open") ? "block" : "none";
+}
+function closeSidebar() {
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("sidebarOverlay").style.display = "none";
+}
+
+
+/* ═══════════════════════════════════════════════════════════
+   § 6  DATA LOADERS — all calls go through secureFetch()
+   ═══════════════════════════════════════════════════════════ */
+
+// ── Overview ──────────────────────────────────────────────
+async function loadOverview() {
+  try {
+    // Parallel fetch for all stat cards
+    const [courses, exams, results] = await Promise.allSettled([
+      secureFetch(`${API_BASE_URL}/Courses`),
+      secureFetch(`${API_BASE_URL}/admin/exams`),
+      secureFetch(`${API_BASE_URL}/exams/upcoming`),
+    ]);
+
+    if (courses.status === "fulfilled" && Array.isArray(courses.value)) {
+      document.getElementById("stat-courses").textContent = courses.value.length;
+    }
+
+    if (exams.status === "fulfilled" && Array.isArray(exams.value)) {
+      // Sum all results across all exams
+      const total = exams.value.reduce((sum, e) => sum + (e.resultCount ?? 0), 0);
+      document.getElementById("stat-results").textContent = total;
+      updateResultsCountBadge(total);
+    }
+
+    if (results.status === "fulfilled" && results.value) {
+      const exam = results.value;
+      document.getElementById("stat-exam").textContent =
+        new Date(exam.examDate).toLocaleDateString("en-GB", { day:"numeric", month:"short" });
+    } else {
+      document.getElementById("stat-exam").textContent = "None";
+    }
+
+    // Load recent results preview (first exam's results)
+    await loadRecentResultsPreview(exams);
+
+  } catch (err) {
+    if (err.message !== "SESSION_EXPIRED")
+      console.error("[Symphony] Overview load error:", err.message);
+  }
+}
+
+async function loadRecentResultsPreview(examsSettled) {
+  const tbody = document.getElementById("recentResultsRows");
+  tbody.replaceChildren();
+
+  if (examsSettled.status !== "fulfilled" || !Array.isArray(examsSettled.value) || examsSettled.value.length === 0) {
+    tbody.appendChild(emptyRow(5, "No results entered yet."));
+    return;
+  }
+
+  // Load results for the most recent exam
+  const latestExamId = examsSettled.value[0].id;
+  const results = await secureFetch(`${API_BASE_URL}/admin/results?examId=${latestExamId}`);
+
+  if (!Array.isArray(results) || results.length === 0) {
+    tbody.appendChild(emptyRow(5, "No results for the most recent exam."));
+    return;
+  }
+
+  results.slice(0, 5).forEach(r => {
+    const tr = document.createElement("tr");
+    tr.appendChild(tdTxt(r.rollNumber, "font-mono text-xs"));
+    tr.appendChild(tdTxt(r.studentName));
+    tr.appendChild(tdBadge(r.allocatedClass));
+    tr.appendChild(tdTxt("$" + Number(r.courseFees).toLocaleString()));
+    tr.appendChild(tdTxt(r.paymentLastDate));
+    tbody.appendChild(tr);
+  });
+}
+
+// ── Results ───────────────────────────────────────────────
+async function loadResults() {
+  const tbody = document.getElementById("resultsTableBody");
+  tbody.replaceChildren(skeletonRows(7, 5));
+
+  try {
+    // Get all exams first, then load results for the latest
+    const exams = await secureFetch(`${API_BASE_URL}/admin/exams`);
+
+    if (!Array.isArray(exams) || exams.length === 0) {
+      tbody.replaceChildren(emptyRow(7, "No exams exist yet. Create one first."));
+      return;
+    }
+
+    const results = await secureFetch(`${API_BASE_URL}/admin/results?examId=${exams[0].id}`);
+    tbody.replaceChildren();
+
+    if (!Array.isArray(results) || results.length === 0) {
+      tbody.appendChild(emptyRow(7, "No results entered yet. Click '+ Enter Result' to begin."));
+      return;
+    }
+
+    updateResultsCountBadge(results.length);
+
+    results.forEach(r => {
+      const tr = document.createElement("tr");
+      tr.appendChild(tdTxt(r.rollNumber, "font-mono text-xs font-medium"));
+      tr.appendChild(tdTxt(r.studentName));
+      tr.appendChild(tdTxt(r.marksSecured));
+      tr.appendChild(tdBadge(r.allocatedClass));
+      tr.appendChild(tdTxt("$" + Number(r.courseFees).toLocaleString()));
+      tr.appendChild(tdTxt(r.paymentLastDate));
+
+      // Actions cell — built with DOM, not innerHTML
+      const actionsTd = document.createElement("td");
+      const editBtn   = document.createElement("button");
+      editBtn.className = "btn-sm btn-ghost-sm";
+      editBtn.textContent = "Edit";
+      editBtn.onclick = () => openEditResultModal(r);
+
+      const delBtn = document.createElement("button");
+      delBtn.className = "btn-sm btn-danger-sm";
+      delBtn.style.marginLeft = "6px";
+      delBtn.textContent = "Delete";
+      delBtn.onclick = () => deleteResult(r.id, tr);
+
+      actionsTd.appendChild(editBtn);
+      actionsTd.appendChild(delBtn);
+      tr.appendChild(actionsTd);
+      tbody.appendChild(tr);
+    });
+
+  } catch (err) {
+    if (err.message !== "SESSION_EXPIRED") {
+      tbody.replaceChildren(emptyRow(7, `Failed to load results: ${err.message}`));
+    }
+  }
+}
+
+// ── Exams ─────────────────────────────────────────────────
+async function loadExams() {
+  const tbody = document.getElementById("examsTableBody");
+  tbody.replaceChildren(skeletonRows(7, 4));
+
+  try {
+    const exams = await secureFetch(`${API_BASE_URL}/admin/exams`);
+    tbody.replaceChildren();
+
+    if (!Array.isArray(exams) || exams.length === 0) {
+      tbody.appendChild(emptyRow(7, "No exams scheduled. Click '+ Schedule Exam' to begin."));
+      return;
+    }
+
+    exams.forEach(e => {
+      const tr = document.createElement("tr");
+      tr.appendChild(tdTxt(new Date(e.examDate).toLocaleDateString("en-GB", { day:"numeric", month:"short", year:"numeric" })));
+      tr.appendChild(tdTxt(e.examTime?.substring(0, 5) ?? "—"));
+      tr.appendChild(tdTxt(e.venue));
+      tr.appendChild(tdTxt("$" + Number(e.examFee).toLocaleString()));
+      tr.appendChild(tdTxt(e.resultCount ?? 0));
+
+      // Publish status badge
+      const statusTd = document.createElement("td");
+      const badge = document.createElement("span");
+      badge.className = e.isPublished ? "badge badge-green" : "badge badge-amber";
+      badge.textContent = e.isPublished ? "Published" : "Draft";
+      statusTd.appendChild(badge);
+      tr.appendChild(statusTd);
+
+      // Actions
+      const actionsTd = document.createElement("td");
+      const toggleBtn  = document.createElement("button");
+      toggleBtn.className = "btn-sm btn-ghost-sm";
+      toggleBtn.textContent = e.isPublished ? "Unpublish" : "Publish";
+      toggleBtn.onclick = () => toggleExamPublish(e.id, e.isPublished, tr);
+      actionsTd.appendChild(toggleBtn);
+      tr.appendChild(actionsTd);
+      tbody.appendChild(tr);
+    });
+
+  } catch (err) {
+    if (err.message !== "SESSION_EXPIRED")
+      tbody.replaceChildren(emptyRow(7, `Error: ${err.message}`));
+  }
+}
+
+// ── Courses ───────────────────────────────────────────────
+async function loadCourses() {
+  const tbody = document.getElementById("coursesTableBody");
+  tbody.replaceChildren(skeletonRows(4, 3));
+
+  try {
+    const courses = await secureFetch(`${API_BASE_URL}/Courses`);
+    tbody.replaceChildren();
+
+    if (!Array.isArray(courses) || courses.length === 0) {
+      tbody.appendChild(emptyRow(4, "No courses found."));
+      return;
+    }
+
+    courses.forEach(c => {
+      const tr = document.createElement("tr");
+      tr.appendChild(tdTxt(c.title));
+      tr.appendChild(tdBadge(c.includesBasics ? "With Basics" : "Without Basics"));
+      tr.appendChild(tdTxt((c.durationInMonths ?? "?") + " months"));
+      tr.appendChild(tdTxt("$" + Number(c.fee).toLocaleString()));
+      tbody.appendChild(tr);
+    });
+
+  } catch (err) {
+    if (err.message !== "SESSION_EXPIRED")
+      tbody.replaceChildren(emptyRow(4, `Error: ${err.message}`));
+  }
+}
+
+
+/* ═══════════════════════════════════════════════════════════
+   § 7  EXAM PUBLISH / UNPUBLISH
+   ═══════════════════════════════════════════════════════════ */
+async function toggleExamPublish(examId, isCurrentlyPublished, rowEl) {
+  const endpoint = isCurrentlyPublished ? "unpublish" : "publish";
+  try {
+    await secureFetch(`${API_BASE_URL}/admin/exams/${examId}/${endpoint}`, { method: "PATCH" });
+    loadExams(); // Reload table to reflect new state
+  } catch (err) {
+    if (err.message !== "SESSION_EXPIRED")
+      alert(`Failed to update exam status: ${err.message}`);
+  }
+}
+
+
+/* ═══════════════════════════════════════════════════════════
+   § 8  RESULT CRUD STUBS
+   (Modals → Phase 3 detailed implementation)
+   ═══════════════════════════════════════════════════════════ */
+
+function openCreateResultModal() {
+  const roll    = prompt("Enter Roll Number:");
+  if (!roll) return;
+  const name    = prompt("Student Name:");
+  if (!name) return;
+  const marks   = parseFloat(prompt("Marks Secured (0–100):") || "0");
+  const cls     = prompt("Allocated Class (With Basics / Without Basics):");
+  if (!cls) return;
+  const fees    = parseFloat(prompt("Course Fees ($):") || "0");
+  const payDate = prompt("Payment Last Date (YYYY-MM-DD):");
+  if (!payDate) return;
+
+  // Get examId — use the first exam for now
+  secureFetch(`${API_BASE_URL}/admin/exams`)
+    .then(exams => {
+      if (!exams?.length) { alert("No exams exist. Create an exam first."); return; }
+      return secureFetch(`${API_BASE_URL}/admin/results`, {
+        method: "POST",
+        body: JSON.stringify({
+          entranceExamId: exams[0].id,
+          rollNumber:     roll,
+          studentName:    name,
+          marksSecured:   marks,
+          allocatedClass: cls,
+          courseFees:     fees,
+          paymentLastDate:payDate,
+        }),
+      });
+    })
+    .then(result => { if (result) { loadResults(); loadOverview(); } })
+    .catch(err => { if (err.message !== "SESSION_EXPIRED") alert(`Error: ${err.message}`); });
+}
+
+function openEditResultModal(result) {
+  const name    = prompt("Student Name:", result.studentName);
+  if (name === null) return;
+  const marks   = parseFloat(prompt("Marks Secured:", result.marksSecured) || "0");
+  const cls     = prompt("Allocated Class:", result.allocatedClass);
+  if (cls === null) return;
+  const fees    = parseFloat(prompt("Course Fees:", result.courseFees) || "0");
+  const payDate = prompt("Payment Last Date (YYYY-MM-DD):", result.paymentLastDate);
+  if (payDate === null) return;
+
+  secureFetch(`${API_BASE_URL}/admin/results/${result.id}`, {
+    method: "PUT",
+    body: JSON.stringify({
+      studentName:    name,
+      marksSecured:   marks,
+      allocatedClass: cls,
+      courseFees:     fees,
+      paymentLastDate:payDate,
+    }),
+  })
+  .then(() => loadResults())
+  .catch(err => { if (err.message !== "SESSION_EXPIRED") alert(`Error: ${err.message}`); });
+}
+
+async function deleteResult(resultId, rowEl) {
+  if (!confirm("Permanently delete this result record? This cannot be undone.")) return;
+  try {
+    await secureFetch(`${API_BASE_URL}/admin/results/${resultId}`, { method: "DELETE" });
+    rowEl.remove();
+    loadOverview();
+  } catch (err) {
+    if (err.message !== "SESSION_EXPIRED") alert(`Error: ${err.message}`);
+  }
+}
+
+function openCreateExamModal() {
+  const date  = prompt("Exam Date (YYYY-MM-DD):");
+  if (!date)  return;
+  const time  = prompt("Exam Time (HH:MM):");
+  if (!time)  return;
+  const venue = prompt("Venue:");
+  if (!venue) return;
+  const fee   = parseFloat(prompt("Exam Fee ($):") || "0");
+
+  secureFetch(`${API_BASE_URL}/admin/exams`, {
+    method: "POST",
+    body: JSON.stringify({ examDate: date, examTime: time + ":00", venue, examFee: fee }),
+  })
+  .then(() => { loadExams(); loadOverview(); })
+  .catch(err => { if (err.message !== "SESSION_EXPIRED") alert(`Error: ${err.message}`); });
+}
+
+
+/* ═══════════════════════════════════════════════════════════
+   § 9  DOM HELPER UTILITIES
+   All API data rendered via createTextNode — never innerHTML.
+   ═══════════════════════════════════════════════════════════ */
+function tdTxt(value, extraClass = "") {
+  const td = document.createElement("td");
+  if (extraClass) td.className = extraClass;
+  td.appendChild(document.createTextNode(String(value ?? "—")));
+  return td;
+}
+
+function tdBadge(text) {
+  const td    = document.createElement("td");
+  const badge = document.createElement("span");
+  badge.className = text?.includes("Basics") && !text?.includes("Without")
+    ? "badge badge-blue"
+    : "badge badge-amber";
+  badge.appendChild(document.createTextNode(String(text ?? "—")));
+  td.appendChild(badge);
+  return td;
+}
+
+function emptyRow(colSpan, message) {
+  const tr = document.createElement("tr");
+  const td = document.createElement("td");
+  td.colSpan = colSpan;
+  td.className = "empty-state";
+  td.appendChild(document.createTextNode(message));
+  tr.appendChild(td);
+  return tr;
+}
+
+function skeletonRows(cols, count) {
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < count; i++) {
+    const tr = document.createElement("tr");
+    tr.className = "skeleton-row";
+    for (let j = 0; j < cols; j++) {
+      const td  = document.createElement("td");
+      const div = document.createElement("div");
+      div.className = "skeleton-cell";
+      div.style.width = (60 + Math.random() * 60) + "px";
+      td.appendChild(div);
+      tr.appendChild(td);
+    }
+    frag.appendChild(tr);
+  }
+  return frag;
+}
+
+function updateResultsCountBadge(count) {
+  const badge = document.getElementById("resultsCountBadge");
+  badge.textContent = count;
+  badge.style.display = count > 0 ? "inline-block" : "none";
+}
+
+
+/* ═══════════════════════════════════════════════════════════
+   § 10  INIT — load the default panel on page ready
+   ═══════════════════════════════════════════════════════════ */
+document.addEventListener("DOMContentLoaded", () => loadOverview());
+</script>
+
+</body>
+</html>

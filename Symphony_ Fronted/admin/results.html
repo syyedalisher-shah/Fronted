@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Symphony Admin — Results</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Instrument Serif"', 'serif'],
+            sans:  ['"DM Sans"', 'sans-serif'],
+            mono:  ['"DM Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ══════════════════════════════════════════════════════
+       BASE
+    ══════════════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: #f7f7f5; color: #0f1117; display: flex; }
+
+    /* ══════════════════════════════════════════════════════
+       SIDEBAR  (exact copy from dashboard.html)
+    ══════════════════════════════════════════════════════ */
+    .sidebar {
+      width: 240px; min-width: 240px; background: #0f1117;
+      height: 100vh; position: fixed; top: 0; left: 0;
+      display: flex; flex-direction: column;
+      border-right: 1px solid rgba(255,255,255,0.06);
+      z-index: 50; transition: transform 0.3s cubic-bezier(0.16,1,0.3,1);
+    }
+    .sidebar-brand { padding: 20px 20px 18px; border-bottom: 1px solid rgba(255,255,255,0.06); flex-shrink: 0; }
+    .sidebar-nav   { flex: 1; overflow-y: auto; padding: 12px 10px; }
+    .sidebar-nav::-webkit-scrollbar { width: 4px; }
+    .sidebar-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 4px; }
+    .nav-section {
+      font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: .14em;
+      text-transform: uppercase; color: rgba(247,247,245,0.25); padding: 14px 10px 6px;
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px;
+      color: rgba(247,247,245,0.5); font-size: 13px; font-weight: 500; cursor: pointer;
+      transition: background 0.15s, color 0.15s; text-decoration: none;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.05); color: rgba(247,247,245,0.85); }
+    .nav-item.active { background: rgba(29,78,216,0.2); color: #93c5fd; }
+    .nav-item.active .nav-icon { color: #60a5fa; }
+    .nav-icon { width: 16px; height: 16px; flex-shrink: 0; }
+    .sidebar-footer { padding: 14px 10px; border-top: 1px solid rgba(255,255,255,0.06); flex-shrink: 0; }
+    .user-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; }
+    .user-avatar {
+      width: 28px; height: 28px; background: rgba(29,78,216,0.3); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'DM Mono', monospace; font-size: 11px; color: #93c5fd; flex-shrink: 0;
+    }
+    .logout-btn {
+      display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px;
+      border: none; background: none; color: rgba(247,247,245,0.35);
+      font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+      cursor: pointer; border-radius: 8px; transition: background 0.15s, color 0.15s; margin-top: 2px;
+    }
+    .logout-btn:hover { background: rgba(220,38,38,0.12); color: #fca5a5; }
+    .sidebar-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5); z-index: 40;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       MAIN LAYOUT
+    ══════════════════════════════════════════════════════ */
+    .main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; min-width: 0; }
+    .topbar {
+      height: 56px; background: #fff; border-bottom: 1px solid #e5e7eb;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 28px; position: sticky; top: 0; z-index: 30; flex-shrink: 0;
+    }
+    .page-title { font-family: 'Instrument Serif', serif; font-size: 1.15rem; font-weight: 400; color: #0f1117; }
+    .token-badge {
+      font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .06em;
+      background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d;
+      padding: 3px 10px; border-radius: 999px; display: flex; align-items: center; gap: 5px;
+    }
+    .token-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: #15803d; animation: pulse 2s infinite; }
+    .hamburger { display: none; background: none; border: none; cursor: pointer; padding: 4px; color: #6b7280; }
+    .content { flex: 1; padding: 28px; }
+
+    /* ══════════════════════════════════════════════════════
+       TOOLBAR ROW
+    ══════════════════════════════════════════════════════ */
+    .toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
+    }
+    .toolbar-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    /* Search input */
+    .search-wrap { position: relative; }
+    .search-input {
+      height: 36px; padding: 0 12px 0 36px; border: 1px solid #e5e7eb; border-radius: 8px;
+      font-family: 'DM Sans', sans-serif; font-size: 13px; color: #0f1117;
+      background: #fff; outline: none; width: 240px; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-input:focus { border-color: #1d4ed8; box-shadow: 0 0 0 3px rgba(29,78,216,0.1); }
+    .search-icon {
+      position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+      width: 15px; height: 15px; color: #9ca3af; pointer-events: none;
+    }
+
+    /* Exam filter select */
+    .filter-select {
+      height: 36px; padding: 0 10px; border: 1px solid #e5e7eb; border-radius: 8px;
+      font-family: 'DM Sans', sans-serif; font-size: 13px; color: #374151;
+      background: #fff; outline: none; cursor: pointer; transition: border-color 0.2s;
+    }
+    .filter-select:focus { border-color: #1d4ed8; box-shadow: 0 0 0 3px rgba(29,78,216,0.1); }
+
+    /* ══════════════════════════════════════════════════════
+       TABLE CARD
+    ══════════════════════════════════════════════════════ */
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; overflow: hidden; }
+    .card-header {
+      padding: 16px 20px; border-bottom: 1px solid #e5e7eb;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    .card-title { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #6b7280; }
+    .result-count {
+      font-family: 'DM Mono', monospace; font-size: 10px;
+      background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8;
+      padding: 2px 9px; border-radius: 999px;
+    }
+
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th {
+      font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .1em;
+      text-transform: uppercase; color: #9ca3af; padding: 10px 16px;
+      text-align: left; border-bottom: 1px solid #e5e7eb; background: #fafafa;
+      white-space: nowrap;
+    }
+    .data-table td { padding: 13px 16px; font-size: 13px; color: #374151; border-bottom: 1px solid #f3f4f6; }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: #fafafa; }
+    .data-table .col-roll { font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; color: #0f1117; }
+    .data-table .col-name { font-weight: 600; color: #0f1117; }
+    .data-table .col-fees { font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; }
+    .data-table .col-date { font-family: 'DM Mono', monospace; font-size: 11px; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; font-family: 'DM Mono', monospace;
+      font-size: 10px; font-weight: 500; padding: 2px 8px; border-radius: 999px; border: 1px solid; white-space: nowrap;
+    }
+    .badge-blue   { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+    .badge-amber  { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+    .badge-red    { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+    .badge-green  { background: #f0fdf4; border-color: #bbf7d0; color: #15803d; }
+
+    /* ── Action buttons ───────────────────────────────────── */
+    .btn-icon {
+      width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 6px; border: 1px solid; cursor: pointer; transition: background 0.15s; flex-shrink: 0;
+    }
+    .btn-icon svg { width: 13px; height: 13px; }
+    .btn-edit   { background: #fff; border-color: #e5e7eb; color: #6b7280; }
+    .btn-edit:hover { background: #f3f4f6; color: #0f1117; }
+    .btn-delete { background: #fff; border-color: #fecaca; color: #b91c1c; }
+    .btn-delete:hover { background: #fef2f2; }
+    .action-cell { display: flex; align-items: center; gap: 6px; }
+
+    /* Primary button */
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 16px;
+      background: #1d4ed8; color: #fff; font-family: 'DM Sans', sans-serif;
+      font-weight: 600; font-size: 13px; border: none; border-radius: 8px;
+      cursor: pointer; transition: background 0.15s, transform 0.1s; white-space: nowrap;
+    }
+    .btn-primary:hover { background: #1e40af; transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary svg { width: 14px; height: 14px; }
+
+    /* ── Empty & skeleton states ──────────────────────────── */
+    .empty-state { padding: 56px 20px; text-align: center; }
+    .empty-icon  { font-size: 2.25rem; margin-bottom: 10px; }
+    .empty-title { font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 4px; }
+    .empty-desc  { font-size: 13px; color: #9ca3af; }
+    .skeleton-cell {
+      height: 11px; background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
+      background-size: 400% 100%; animation: shimmer 1.4s infinite; border-radius: 4px;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       MODAL
+    ══════════════════════════════════════════════════════ */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 100;
+      background: rgba(15,17,23,0.65); backdrop-filter: blur(4px);
+      align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 18px; width: 100%; max-width: 560px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.2);
+      animation: modalIn 0.25s cubic-bezier(0.16,1,0.3,1) forwards;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-header {
+      padding: 22px 24px 18px; border-bottom: 1px solid #f3f4f6;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; position: sticky; top: 0; background: #fff; z-index: 1; border-radius: 18px 18px 0 0;
+    }
+    .modal-title { font-family: 'Instrument Serif', serif; font-size: 1.35rem; font-weight: 400; color: #0f1117; line-height: 1.2; }
+    .modal-sub   { font-size: 12px; color: #9ca3af; margin-top: 3px; }
+    .modal-close {
+      width: 28px; height: 28px; border: none; background: #f3f4f6; border-radius: 6px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      color: #6b7280; flex-shrink: 0; transition: background 0.15s;
+    }
+    .modal-close:hover { background: #e5e7eb; }
+    .modal-body  { padding: 20px 24px; }
+    .modal-footer {
+      padding: 16px 24px; border-top: 1px solid #f3f4f6;
+      display: flex; justify-content: flex-end; gap: 10px;
+      position: sticky; bottom: 0; background: #fff; border-radius: 0 0 18px 18px;
+    }
+
+    /* ── Form fields ──────────────────────────────────────── */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-grid .full { grid-column: 1 / -1; }
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-label {
+      font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .1em;
+      text-transform: uppercase; color: #6b7280;
+    }
+    .field-input {
+      height: 38px; padding: 0 12px; border: 1px solid #e5e7eb; border-radius: 8px;
+      font-family: 'DM Sans', sans-serif; font-size: 13px; color: #0f1117;
+      outline: none; transition: border-color 0.2s, box-shadow 0.2s; width: 100%;
+    }
+    .field-input:focus { border-color: #1d4ed8; box-shadow: 0 0 0 3px rgba(29,78,216,0.1); }
+    .field-input.error { border-color: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,0.1); }
+    .field-input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+    .field-select {
+      height: 38px; padding: 0 10px; border: 1px solid #e5e7eb; border-radius: 8px;
+      font-family: 'DM Sans', sans-serif; font-size: 13px; color: #0f1117;
+      outline: none; background: #fff; transition: border-color 0.2s, box-shadow 0.2s; width: 100%;
+    }
+    .field-select:focus { border-color: #1d4ed8; box-shadow: 0 0 0 3px rgba(29,78,216,0.1); }
+    .field-hint { font-size: 11px; color: #9ca3af; margin-top: 2px; }
+    .field-error { font-size: 11px; color: #ef4444; margin-top: 2px; display: none; }
+    .field-error.visible { display: block; }
+
+    /* Modal alert */
+    .modal-alert {
+      border-radius: 8px; padding: 10px 14px; font-size: 13px;
+      display: none; align-items: center; gap: 8px; margin-bottom: 16px;
+    }
+    .modal-alert.visible { display: flex; }
+    .modal-alert.error   { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+    .modal-alert.success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; }
+    .modal-alert svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    /* Cancel button */
+    .btn-cancel {
+      height: 36px; padding: 0 16px; background: #fff; color: #374151; font-family: 'DM Sans', sans-serif;
+      font-weight: 600; font-size: 13px; border: 1px solid #e5e7eb; border-radius: 8px;
+      cursor: pointer; transition: background 0.15s;
+    }
+    .btn-cancel:hover { background: #f3f4f6; }
+
+    /* Submit spinner */
+    .btn-spinner {
+      width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.35);
+      border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; display: none;
+    }
+
+    /* ── Delete confirm strip ─────────────────────────────── */
+    .delete-confirm {
+      display: none; align-items: center; gap: 8px; padding: 8px 12px;
+      background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px;
+      font-size: 12px; color: #b91c1c; margin-top: 8px;
+    }
+    .delete-confirm.visible { display: flex; }
+
+    /* ══════════════════════════════════════════════════════
+       TOAST NOTIFICATION
+    ══════════════════════════════════════════════════════ */
+    .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 200; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+    .toast {
+      display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 10px;
+      font-size: 13px; font-weight: 500; box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      pointer-events: auto; animation: toastIn 0.3s cubic-bezier(0.16,1,0.3,1) forwards;
+      max-width: 320px;
+    }
+    .toast.success { background: #0f1117; color: #f7f7f5; }
+    .toast.error   { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+    .toast svg     { width: 15px; height: 15px; flex-shrink: 0; }
+    .toast.removing { animation: toastOut 0.2s ease forwards; }
+
+    /* ══════════════════════════════════════════════════════
+       ANIMATIONS
+    ══════════════════════════════════════════════════════ */
+    @keyframes shimmer    { 0%   { background-position:  200% center; } 100% { background-position: -200% center; } }
+    @keyframes spin       { to   { transform: rotate(360deg); } }
+    @keyframes pulse      { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+    @keyframes modalIn    { from { opacity: 0; transform: scale(0.96) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    @keyframes toastIn    { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes toastOut   { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(16px); } }
+
+    /* ══════════════════════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════════════════════ */
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-overlay { display: block; }
+      .main { margin-left: 0; }
+      .hamburger { display: flex; }
+      .content { padding: 16px; }
+      .topbar { padding: 0 16px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .search-input { width: 180px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- Mobile overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- ════════════════════════════════════════════════════════
+     SIDEBAR
+════════════════════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:30px;height:30px;background:#1d4ed8;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <svg style="width:16px;height:16px;color:#fff;" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422A12.083 12.083 0 0112 21.5a12.083 12.083 0 01-6.16-10.922L12 14z"/>
+        </svg>
+      </div>
+      <div>
+        <p style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:rgba(247,247,245,0.3);">Symphony</p>
+        <p style="font-size:12px;font-weight:600;color:#f7f7f5;line-height:1.2;">Admin Portal</p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section">Overview</div>
+    <a class="nav-item" href="dashboard.html">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </a>
+
+    <div class="nav-section">Academics</div>
+    <a class="nav-item" href="courses.html">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+      Courses
+    </a>
+    <a class="nav-item" href="exams.html">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      Exam Schedule
+    </a>
+    <a class="nav-item active" href="results.html">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      Results
+    </a>
+
+    <div class="nav-section">Content</div>
+    <a class="nav-item" href="faqs.html">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      FAQs
+    </a>
+    <a class="nav-item" href="branches.html">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+      Branch Centres
+    </a>
+
+    <div class="nav-section">Public Site</div>
+    <a class="nav-item" href="../index.html" target="_blank">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+      View Live Site
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-row">
+      <div class="user-avatar" id="userAvatar">A</div>
+      <div style="flex:1;min-width:0;">
+        <p style="font-size:12px;font-weight:600;color:#f7f7f5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" id="userNameDisplay">admin</p>
+        <p style="font-size:10px;color:rgba(247,247,245,0.3);font-family:'DM Mono',monospace;">Administrator</p>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="handleLogout()">
+      <svg style="width:14px;height:14px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      Sign out
+    </button>
+  </div>
+</aside>
+
+<!-- ════════════════════════════════════════════════════════
+     MAIN
+════════════════════════════════════════════════════════ -->
+<div class="main">
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button class="hamburger" onclick="toggleSidebar()">
+        <svg style="width:20px;height:20px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+      <h1 class="page-title">Exam Results</h1>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="token-badge"><span class="dot"></span><span id="tokenExpiry">Session active</span></div>
+    </div>
+  </header>
+
+  <main class="content">
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <!-- Exam filter -->
+        <select class="filter-select" id="examFilter" onchange="onExamChange()">
+          <option value="">Loading exams…</option>
+        </select>
+
+        <!-- Search -->
+        <div class="search-wrap">
+          <svg class="search-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input class="search-input" type="text" id="searchInput" placeholder="Search name or roll no…" oninput="filterTable()"/>
+        </div>
+      </div>
+
+      <!-- Add result button -->
+      <button class="btn-primary" onclick="openAddModal()">
+        <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        Enter Result
+      </button>
+    </div>
+
+    <!-- Table card -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Student Results</span>
+        <span class="result-count" id="resultCount">0 records</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="data-table" id="resultsTable">
+          <thead>
+            <tr>
+              <th>Roll No.</th>
+              <th>Student Name</th>
+              <th>Marks</th>
+              <th>Allocated Class</th>
+              <th>Course Fees</th>
+              <th>Pay Before</th>
+              <th style="width:80px;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════
+     ADD / EDIT MODAL
+════════════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="resultModal" onclick="onBackdropClick(event)">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title" id="modalTitle">Enter New Result</h2>
+        <p class="modal-sub"  id="modalSub">All fields are required.</p>
+      </div>
+      <button class="modal-close" onclick="closeModal()" aria-label="Close">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Alert -->
+      <div class="modal-alert error" id="modalAlert">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        <span id="modalAlertMsg"></span>
+      </div>
+
+      <div class="form-grid">
+
+        <!-- Roll Number (disabled on edit) -->
+        <div class="field-group">
+          <label class="field-label" for="f_roll">Roll Number</label>
+          <input class="field-input" type="text" id="f_roll" placeholder="e.g. SL-2024-001"
+                 autocomplete="off" spellcheck="false" oninput="clearFieldError('f_roll')"/>
+          <span class="field-error" id="err_roll">Required</span>
+          <span class="field-hint" id="hint_roll">Issued on acknowledgement card.</span>
+        </div>
+
+        <!-- Student Name -->
+        <div class="field-group">
+          <label class="field-label" for="f_name">Student Name</label>
+          <input class="field-input" type="text" id="f_name" placeholder="Full name"
+                 autocomplete="off" oninput="clearFieldError('f_name')"/>
+          <span class="field-error" id="err_name">Required</span>
+        </div>
+
+        <!-- Marks -->
+        <div class="field-group">
+          <label class="field-label" for="f_marks">Marks Secured</label>
+          <input class="field-input" type="number" id="f_marks" placeholder="0–100"
+                 min="0" max="100" step="0.5" oninput="clearFieldError('f_marks')"/>
+          <span class="field-error" id="err_marks">Enter a value between 0 and 100</span>
+        </div>
+
+        <!-- Allocated Class -->
+        <div class="field-group">
+          <label class="field-label" for="f_class">Allocated Class</label>
+          <select class="field-select" id="f_class" onchange="onClassChange()">
+            <option value="">— Select —</option>
+            <option value="With Basics">With Basics</option>
+            <option value="Without Basics">Without Basics</option>
+          </select>
+          <span class="field-error" id="err_class">Required</span>
+        </div>
+
+        <!-- Course Fees -->
+        <div class="field-group">
+          <label class="field-label" for="f_fees">Course Fees ($)</label>
+          <input class="field-input" type="number" id="f_fees" placeholder="e.g. 6000"
+                 min="0" step="0.01" oninput="clearFieldError('f_fees')"/>
+          <span class="field-error" id="err_fees">Enter a valid fee amount</span>
+          <span class="field-hint" id="hint_fees">Auto-filled from class selection.</span>
+        </div>
+
+        <!-- Payment Last Date -->
+        <div class="field-group">
+          <label class="field-label" for="f_paydate">Payment Last Date</label>
+          <input class="field-input" type="date" id="f_paydate" oninput="clearFieldError('f_paydate')"/>
+          <span class="field-error" id="err_paydate">Required</span>
+        </div>
+
+        <!-- Exam selector -->
+        <div class="field-group full">
+          <label class="field-label" for="f_exam">Link to Exam</label>
+          <select class="field-select" id="f_exam">
+            <option value="">— Select Exam —</option>
+          </select>
+          <span class="field-error" id="err_exam">Required</span>
+        </div>
+
+      </div><!-- /form-grid -->
+    </div><!-- /modal-body -->
+
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" id="modalSubmitBtn" onclick="handleModalSubmit()">
+        <div class="btn-spinner" id="submitSpinner"></div>
+        <span id="submitBtnText">Save Result</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════
+     DELETE CONFIRM MODAL
+════════════════════════════════════════════════════════ -->
+<div class="modal-backdrop" id="deleteModal" onclick="onDeleteBackdropClick(event)">
+  <div class="modal" style="max-width:420px;" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title" style="color:#b91c1c;">Delete Result</h2>
+        <p class="modal-sub">This action is permanent and cannot be undone.</p>
+      </div>
+      <button class="modal-close" onclick="closeDeleteModal()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:#374151;line-height:1.6;">
+        You are about to permanently delete the result for:
+      </p>
+      <div style="margin-top:12px;background:#f3f4f6;border-radius:8px;padding:12px 14px;">
+        <p style="font-family:'DM Mono',monospace;font-size:12px;color:#0f1117;font-weight:500;" id="deleteRollNo">—</p>
+        <p style="font-size:13px;color:#374151;margin-top:2px;" id="deleteStudentName">—</p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+      <button class="btn-primary" style="background:#b91c1c;" id="deleteConfirmBtn" onclick="confirmDelete()">
+        <div class="btn-spinner" id="deleteSpinner"></div>
+        <span id="deleteBtnText">Delete Permanently</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ════════════════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════════════════ -->
+<script>
+"use strict";
+
+/* ══════════════════════════════════════════════════════════
+   § 1  CONFIG
+══════════════════════════════════════════════════════════ */
+const API  = "http://localhost:7200/api";   // ← already set to your port
+const LOGIN_PATH  = "login.html";
+const TOKEN_KEY   = "symphony_admin_token";
+const USER_KEY    = "symphony_admin_user";
+const EXPIRY_KEY  = "symphony_token_expiry";
+
+// Default fees per class (matches spec; auto-filled in form)
+const CLASS_FEES = { "With Basics": 6000, "Without Basics": 4275 };
+
+/* ══════════════════════════════════════════════════════════
+   § 2  AUTH GUARD  — runs immediately
+══════════════════════════════════════════════════════════ */
+(function authGuard() {
+  const token  = sessionStorage.getItem(TOKEN_KEY);
+  const expiry = sessionStorage.getItem(EXPIRY_KEY);
+  if (!token) { window.location.replace(LOGIN_PATH); return; }
+  if (expiry && new Date(expiry) <= new Date()) {
+    clearSession();
+    window.location.replace(LOGIN_PATH + "?reason=expired");
+    return;
+  }
+  const username = sessionStorage.getItem(USER_KEY) || "admin";
+  document.getElementById("userNameDisplay").textContent = username;
+  document.getElementById("userAvatar").textContent = username[0].toUpperCase();
+  if (expiry) {
+    document.getElementById("tokenExpiry").textContent =
+      "Expires " + new Date(expiry).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  }
+})();
+
+/* ══════════════════════════════════════════════════════════
+   § 3  SECURE FETCH — attaches Bearer, handles 401 globally
+══════════════════════════════════════════════════════════ */
+async function secureFetch(url, options = {}) {
+  const token = sessionStorage.getItem(TOKEN_KEY);
+  const ctrl  = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 12000);
+  let resp;
+  try {
+    resp = await fetch(url, {
+      ...options,
+      signal: ctrl.signal,
+      headers: {
+        "Content-Type": "application/json",
+        "Accept":       "application/json",
+        ...(options.headers || {}),
+        "Authorization": `Bearer ${token}`,
+      },
+    });
+  } finally { clearTimeout(timer); }
+
+  if (resp.status === 401) {
+    clearSession();
+    window.location.replace(LOGIN_PATH + "?reason=unauthorized");
+    throw new Error("SESSION_EXPIRED");
+  }
+  if (!resp.ok) {
+    let detail = `Server error ${resp.status}`;
+    try { const b = await resp.json(); detail = b.detail || b.title || detail; } catch {}
+    throw new Error(detail);
+  }
+  if (resp.status === 204) return null;
+  return resp.json();
+}
+
+/* ══════════════════════════════════════════════════════════
+   § 4  PAGE STATE
+══════════════════════════════════════════════════════════ */
+let allResults      = [];    // full list for current exam
+let filteredResults = [];    // after search filter
+let examsCache      = [];    // exam list for dropdowns
+let editingId       = null;  // null = adding, number = editing
+let pendingDeleteId = null;
+
+/* ══════════════════════════════════════════════════════════
+   § 5  INIT — load exams dropdown, then first exam's results
+══════════════════════════════════════════════════════════ */
+async function init() {
+  await loadExamsDropdown();
+  const examFilter = document.getElementById("examFilter");
+  if (examFilter.value) await loadResults(parseInt(examFilter.value));
+}
+
+async function loadExamsDropdown() {
+  try {
+    examsCache = await secureFetch(`${API}/admin/exams`) ?? [];
+
+    // Also populate modal exam selector
+    const examFilter = document.getElementById("examFilter");
+    const modalExam  = document.getElementById("f_exam");
+    examFilter.replaceChildren();
+    modalExam.replaceChildren();
+
+    if (examsCache.length === 0) {
+      const opt = new Option("No exams found — create one first", "");
+      examFilter.appendChild(opt);
+      return;
+    }
+
+    examsCache.forEach(e => {
+      const label = `${formatDate(e.examDate)} — ${e.venue}`;
+      examFilter.appendChild(new Option(label, e.id));
+
+      const mOpt = document.createElement("option");
+      mOpt.value = e.id;
+      mOpt.textContent = label;
+      modalExam.appendChild(mOpt);
+    });
+
+    // Default modal exam to current filter selection
+    syncModalExam();
+
+  } catch (err) {
+    if (err.message !== "SESSION_EXPIRED")
+      showToast("Failed to load exams: " + err.message, "error");
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   § 6  LOAD RESULTS TABLE
+══════════════════════════════════════════════════════════ */
+async function loadResults(examId) {
+  const tbody = document.getElementById("tableBody");
+  showSkeletons(tbody, 7, 5);
+
+  try {
+    allResults = await secureFetch(`${API}/admin/results?examId=${examId}`) ?? [];
+    filteredResults = [...allResults];
+    renderTable(filteredResults);
+    updateCount(filteredResults.length);
+  } catch (err) {
+    if (err.message !== "SESSION_EXPIRED") {
+      tbody.replaceChildren(emptyRow(7, "Failed to load results: " + err.message));
+    }
+  }
+}
+
+function renderTable(results) {
+  const tbody = document.getElementById("tableBody");
+  tbody.replaceChildren();
+
+  if (results.length === 0) {
+    tbody.appendChild(emptyRow(7,
+      allResults.length === 0
+        ? "No results entered for this exam yet. Click 'Enter Result' to begin."
+        : "No results match your search."));
+    return;
+  }
+
+  results.forEach(r => tbody.appendChild(buildRow(r)));
+}
+
+function buildRow(r) {
+  const tr = document.createElement("tr");
+  tr.dataset.id = r.id;
+
+  tr.appendChild(tdEl("td", r.rollNumber,     "col-roll"));
+  tr.appendChild(tdEl("td", r.studentName,    "col-name"));
+  tr.appendChild(tdEl("td", r.marksSecured));
+
+  // Class badge
+  const classTd = document.createElement("td");
+  classTd.appendChild(makeBadge(r.allocatedClass));
+  tr.appendChild(classTd);
+
+  tr.appendChild(tdEl("td", "$" + Number(r.courseFees).toLocaleString(), "col-fees"));
+  tr.appendChild(tdEl("td", formatDate(r.paymentLastDate),               "col-date"));
+
+  // Actions
+  const actionsTd = document.createElement("td");
+  const wrap = document.createElement("div");
+  wrap.className = "action-cell";
+
+  const editBtn = document.createElement("button");
+  editBtn.className = "btn-icon btn-edit";
+  editBtn.title = "Edit result";
+  editBtn.innerHTML = `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>`;
+  editBtn.onclick = () => openEditModal(r);
+
+  const delBtn = document.createElement("button");
+  delBtn.className = "btn-icon btn-delete";
+  delBtn.title = "Delete result";
+  delBtn.innerHTML = `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>`;
+  delBtn.onclick = () => openDeleteModal(r);
+
+  wrap.appendChild(editBtn);
+  wrap.appendChild(delBtn);
+  actionsTd.appendChild(wrap);
+  tr.appendChild(actionsTd);
+  return tr;
+}
+
+/* ══════════════════════════════════════════════════════════
+   § 7  SEARCH FILTER
+══════════════════════════════════════════════════════════ */
+function filterTable() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  filteredResults = q
+    ? allResults.filter(r =>
+        r.rollNumber.toLowerCase().includes(q) ||
+        r.studentName.toLowerCase().includes(q))
+    : [...allResults];
+  renderTable(filteredResults);
+  updateCount(filteredResults.length);
+}
+
+function onExamChange() {
+  const id = parseInt(document.getElementById("examFilter").value);
+  syncModalExam();
+  if (id) loadResults(id);
+}
+
+function syncModalExam() {
+  const filterVal = document.getElementById("examFilter").value;
+  const modalSel  = document.getElementById("f_exam");
+  if (filterVal) modalSel.value = filterVal;
+}
+
+/* ══════════════════════════════════════════════════════════
+   § 8  ADD MODAL
+══════════════════════════════════════════════════════════ */
+function openAddModal() {
+  editingId = null;
+  resetForm();
+  document.getElementById("modalTitle").textContent = "Enter New Result";
+  document.getElementById("modalSub").textContent   = "All fields are required.";
+  document.getElementById("submitBtnText").textContent = "Save Result";
+  document.getElementById("f_roll").disabled = false;
+  document.getElementById("hint_roll").style.display = "block";
+  syncModalExam();
+  openModal("resultModal");
+  document.getElementById("f_roll").focus();
+}
+
+/* ══════════════════════════════════════════════════════════
+   § 9  EDIT MODAL
+══════════════════════════════════════════════════════════ */
+function openEditModal(r) {
+  editingId = r.id;
+  resetForm();
+  document.getElementById("modalTitle").textContent = "Edit Result";
+  document.getElementById("modalSub").textContent   = "Roll number cannot be changed.";
+  document.getElementById("submitBtnText").textContent = "Save Changes";
+
+  // Populate fields — all API data via .value (safe, no innerHTML)
+  document.getElementById("f_roll").value    = r.rollNumber;
+  document.getElementById("f_roll").disabled = true;   // immutable
+  document.getElementById("hint_roll").style.display = "none";
+  document.getElementById("f_name").value    = r.studentName;
+  document.getElementById("f_marks").value   = r.marksSecured;
+  document.getElementById("f_class").value   = r.allocatedClass;
+  document.getElementById("f_fees").value    = r.courseFees;
+  document.getElementById("f_paydate").value = r.paymentLastDate;
+  document.getElementById("f_exam").value    = r.entranceExamId;
+
+  openModal("resultModal");
+  document.getElementById("f_name").focus();
+}
+
+/* ══════════════════════════════════════════════════════════
+   § 10  FORM SUBMIT  (Add + Edit)
+══════════════════════════════════════════════════════════ */
+async function handleModalSubmit() {
+  clearModalAlert();
+  if (!validateForm()) return;
+
+  const isEdit  = editingId !== null;
+  const payload = {
+    rollNumber:      document.getElementById("f_roll").value.trim().toUpperCase(),
+    studentName:     document.getElementById("f_name").value.trim(),
+    marksSecured:    parseFloat(document.getElementById("f_marks").value),
+    allocatedClass:  document.getElementById("f_class").value,
+    courseFees:      parseFloat(document.getElementById("f_fees").value),
+    paymentLastDate: document.getElementById("f_paydate").value,
+    entranceExamId:  parseInt(document.getElementById("f_exam").value),
+  };
+
+  setSubmitLoading(true);
+
+  try {
+    if (isEdit) {
+      // PUT — RollNumber excluded from body (immutable)
+      const updatePayload = { ...payload };
+      delete updatePayload.rollNumber;
+      delete updatePayload.entranceExamId;
+      await secureFetch(`${API}/admin/results/${editingId}`, {
+        method: "PUT",
+        body: JSON.stringify(updatePayload),
+      });
+      showToast("Result updated successfully.", "success");
+    } else {
+      await secureFetch(`${API}/admin/results`, {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      showToast("Result entered successfully.", "success");
+    }
+
+    closeModal();
+    await loadResults(parseInt(document.getElementById("examFilter").value));
+
+  } catch (err) {
+    if (err.message !== "SESSION_EXPIRED") {
+      showModalAlert(err.message.includes("409") || err.message.includes("Duplicate")
+        ? `Roll number '${payload.rollNumber}' already exists. Roll numbers must be unique.`
+        : err.message);
+    }
+  } finally {
+    setSubmitLoading(false);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   § 11  DELETE
+══════════════════════════════════════════════════════════ */
+function openDeleteModal(r) {
+  pendingDeleteId = r.id;
+  document.getElementById("deleteRollNo").textContent     = r.rollNumber;
+  document.getElementById("deleteStudentName").textContent = r.studentName;
+  openModal("deleteModal");
+}
+
+async function confirmDelete() {
+  if (!pendingDeleteId) return;
+  setDeleteLoading(true);
+  try {
+    await secureFetch(`${API}/admin/results/${pendingDeleteId}`, { method: "DELETE" });
+    closeDeleteModal();
+    showToast("Result deleted.", "success");
+    await loadResults(parseInt(document.getElementById("examFilter").value));
+  } catch (err) {
+    if (err.message !== "SESSION_EXPIRED") showToast("Delete failed: " + err.message, "error");
+  } finally {
+    setDeleteLoading(false);
+    pendingDeleteId = null;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   § 12  FORM VALIDATION
+══════════════════════════════════════════════════════════ */
+function validateForm() {
+  let ok = true;
+
+  const roll = document.getElementById("f_roll").value.trim();
+  if (!editingId && !roll) { showFieldError("f_roll", "err_roll"); ok = false; }
+
+  const name = document.getElementById("f_name").value.trim();
+  if (!name) { showFieldError("f_name", "err_name"); ok = false; }
+
+  const marks = parseFloat(document.getElementById("f_marks").value);
+  if (isNaN(marks) || marks < 0 || marks > 100) { showFieldError("f_marks", "err_marks"); ok = false; }
+
+  const cls = document.getElementById("f_class").value;
+  if (!cls) { showFieldError("f_class", "err_class"); ok = false; }
+
+  const fees = parseFloat(document.getElementById("f_fees").value);
+  if (isNaN(fees) || fees <= 0) { showFieldError("f_fees", "err_fees"); ok = false; }
+
+  const paydate = document.getElementById("f_paydate").value;
+  if (!paydate) { showFieldError("f_paydate", "err_paydate"); ok = false; }
+
+  const exam = document.getElementById("f_exam").value;
+  if (!exam) { showFieldError("f_exam", "err_exam"); ok = false; }
+
+  return ok;
+}
+
+function showFieldError(inputId, errId) {
+  document.getElementById(inputId).classList.add("error");
+  document.getElementById(errId).classList.add("visible");
+}
+
+function clearFieldError(inputId) {
+  const errId = "err_" + inputId.replace("f_", "");
+  document.getElementById(inputId)?.classList.remove("error");
+  document.getElementById(errId)?.classList.remove("visible");
+  clearModalAlert();
+}
+
+function onClassChange() {
+  clearFieldError("f_class");
+  const cls = document.getElementById("f_class").value;
+  if (cls && CLASS_FEES[cls] !== undefined) {
+    document.getElementById("f_fees").value = CLASS_FEES[cls];
+    clearFieldError("f_fees");
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   § 13  MODAL HELPERS
+══════════════════════════════════════════════════════════ */
+function openModal(id)  { document.getElementById(id).classList.add("open"); }
+function closeModal()   { document.getElementById("resultModal").classList.remove("open"); resetForm(); }
+function closeDeleteModal() { document.getElementById("deleteModal").classList.remove("open"); }
+function onBackdropClick(e)       { if (e.target.id === "resultModal")  closeModal(); }
+function onDeleteBackdropClick(e) { if (e.target.id === "deleteModal")  closeDeleteModal(); }
+
+function resetForm() {
+  ["f_roll","f_name","f_marks","f_class","f_fees","f_paydate"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value = ""; el.classList.remove("error"); el.disabled = false; }
+  });
+  document.querySelectorAll(".field-error").forEach(e => e.classList.remove("visible"));
+  clearModalAlert();
+}
+
+function showModalAlert(msg) {
+  const el = document.getElementById("modalAlert");
+  document.getElementById("modalAlertMsg").textContent = msg;
+  el.classList.add("visible", "error");
+}
+function clearModalAlert() {
+  const el = document.getElementById("modalAlert");
+  el.classList.remove("visible","error","success");
+}
+
+function setSubmitLoading(loading) {
+  const btn     = document.getElementById("modalSubmitBtn");
+  const spinner = document.getElementById("submitSpinner");
+  const text    = document.getElementById("submitBtnText");
+  btn.disabled  = loading;
+  spinner.style.display = loading ? "block" : "none";
+  text.textContent = loading ? "Saving…" : (editingId ? "Save Changes" : "Save Result");
+}
+function setDeleteLoading(loading) {
+  document.getElementById("deleteConfirmBtn").disabled = loading;
+  document.getElementById("deleteSpinner").style.display  = loading ? "block" : "none";
+  document.getElementById("deleteBtnText").textContent = loading ? "Deleting…" : "Delete Permanently";
+}
+
+// Close modal on Escape key
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    closeModal();
+    closeDeleteModal();
+  }
+});
+
+/* ══════════════════════════════════════════════════════════
+   § 14  TOAST
+══════════════════════════════════════════════════════════ */
+function showToast(message, type = "success") {
+  const container = document.getElementById("toastContainer");
+  const toast = document.createElement("div");
+  toast.className = `toast ${type}`;
+
+  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  icon.setAttribute("fill","none"); icon.setAttribute("stroke","currentColor");
+  icon.setAttribute("stroke-width","2.5"); icon.setAttribute("viewBox","0 0 24 24");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("stroke-linecap","round"); path.setAttribute("stroke-linejoin","round");
+  path.setAttribute("d", type === "success"
+    ? "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+    : "M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z");
+  icon.appendChild(path);
+  toast.appendChild(icon);
+  toast.appendChild(document.createTextNode(message));   // API data never goes here — safe
+  container.appendChild(toast);
+
+  setTimeout(() => {
+    toast.classList.add("removing");
+    setTimeout(() => toast.remove(), 200);
+  }, 3000);
+}
+
+/* ══════════════════════════════════════════════════════════
+   § 15  DOM UTILITIES
+══════════════════════════════════════════════════════════ */
+function tdEl(tag, value, cls) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  el.appendChild(document.createTextNode(String(value ?? "—")));
+  return el;
+}
+
+function makeBadge(text) {
+  const b = document.createElement("span");
+  b.className = text === "With Basics" ? "badge badge-blue" : "badge badge-amber";
+  b.appendChild(document.createTextNode(text ?? "—"));
+  return b;
+}
+
+function emptyRow(cols, msg) {
+  const tr = document.createElement("tr");
+  const td = document.createElement("td");
+  td.colSpan = cols;
+  const div = document.createElement("div");
+  div.className = "empty-state";
+  const icon  = document.createElement("div"); icon.className = "empty-icon"; icon.textContent = "📋";
+  const title = document.createElement("div"); title.className = "empty-title"; title.textContent = msg;
+  div.appendChild(icon); div.appendChild(title);
+  td.appendChild(div); tr.appendChild(td);
+  return tr;
+}
+
+function showSkeletons(tbody, cols, rows) {
+  tbody.replaceChildren();
+  for (let i = 0; i < rows; i++) {
+    const tr = document.createElement("tr");
+    for (let j = 0; j < cols; j++) {
+      const td  = document.createElement("td");
+      const div = document.createElement("div");
+      div.className = "skeleton-cell";
+      div.style.width = (50 + Math.random() * 80) + "px";
+      td.appendChild(div); tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+}
+
+function updateCount(n) {
+  document.getElementById("resultCount").textContent = n + " record" + (n !== 1 ? "s" : "");
+}
+
+function formatDate(d) {
+  if (!d) return "—";
+  try { return new Date(d).toLocaleDateString("en-GB", { day:"numeric", month:"short", year:"numeric" }); }
+  catch { return String(d); }
+}
+
+/* ══════════════════════════════════════════════════════════
+   § 16  SIDEBAR & AUTH
+══════════════════════════════════════════════════════════ */
+function toggleSidebar()  { document.getElementById("sidebar").classList.toggle("open"); document.getElementById("sidebarOverlay").style.display = document.getElementById("sidebar").classList.contains("open") ? "block" : "none"; }
+function closeSidebar()   { document.getElementById("sidebar").classList.remove("open"); document.getElementById("sidebarOverlay").style.display = "none"; }
+function handleLogout()   { clearSession(); window.location.replace(LOGIN_PATH); }
+function clearSession()   { [TOKEN_KEY, USER_KEY, EXPIRY_KEY].forEach(k => sessionStorage.removeItem(k)); }
+
+/* ══════════════════════════════════════════════════════════
+   § 17  INIT
+══════════════════════════════════════════════════════════ */
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
